@@ -52,9 +52,10 @@ else if (!string.IsNullOrWhiteSpace(path))
 {
     <p class="text-muted">Đường dẫn video chưa hợp lệ.</p>
 }
-<h2>Tài liệu</h2>@foreach(var doc in Model.Documents){<p>
-<a asp-controller="TaiLieu" asp-action="TaiVe" asp-route-id="@doc.MaTaiLieu">@doc.TenTaiLieu</a>
-</p>}
+<h2>Tài liệu</h2>@foreach(var doc in Model.Documents)
+{
+    <p><a asp-controller="TaiLieu" asp-action="TaiVe" asp-route-id="@doc.MaTaiLieu">@doc.TenTaiLieu</a></p>
+}
     @if (User.Identity?.IsAuthenticated != true)
     {
         <a asp-controller="TaiKhoan" asp-action="DangNhap"

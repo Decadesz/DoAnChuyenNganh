@@ -2,7 +2,7 @@
 @{ var chuong = (List<ChuongHoc>)ViewBag.Chuong;
    var bai = (List<LessonOutline>)ViewBag.Bai; }
 @{ ViewData["Title"] = Model.TenKhoaHoc; }
-<a asp-action="Index">← Danh sách khóa học</a>
+<a asp-action="Index">Danh sách khóa học</a>
 <section class="card course-detail-hero">
 <h1>@Model.TenKhoaHoc</h1>
 @if(Uri.TryCreate(Model.HinhDaiDien, UriKind.Absolute, out var imageUri) && imageUri.Scheme == "https")
@@ -20,8 +20,34 @@
     <div><dt>Trạng thái</dt><dd>@(Model.MoBan ? "Đang mở bán" : "Chưa mở bán / tạm ngừng bán")</dd></div>
 </dl>
 </section>
+@if (ViewBag.CoQuyen == true)
+{
+    <p class="text-success">Bạn đã có quyền học khóa này.</p>
+}
+else if (Model.HienThi && Model.MoBan)
+{
+    if (User.IsInRole("HocVien"))
+    {
+        <form asp-controller="DonHang" asp-action="Tao" method="post">
+            <input type="hidden" name="courseId" value="@Model.MaKhoaHoc" />
+            <button class="btn btn-primary" type="submit">
+                @(Model.HocPhi == 0 ? "Đăng ký miễn phí" : "Mua khóa học")
+            </button>
+        </form>
+    }
+    else if (User.Identity?.IsAuthenticated != true)
+    {
+        <a asp-controller="TaiKhoan"
+           asp-action="DangNhap"
+           asp-route-returnUrl="@Url.Action("ChiTiet", "Home", new { id = Model.MaKhoaHoc })"
+           class="btn btn-primary">
+            Đăng nhập để đăng ký khóa học
+        </a>
+    }
+}
 <h2>Lộ trình khóa học</h2>
-@if(chuong.Count == 0) { <p>Lộ trình đang được cập nhật.</p> }
+@if(chuong.Count == 0)
+{ <p>Lộ trình đang được cập nhật.</p> }
 @foreach(var chapter in chuong)
 {
     <section class="card chapter-card">
@@ -37,7 +63,7 @@
                     @* Hiện liên kết khi bài học thử hoặc tài khoản đủ quyền. Action BaiGiang sẽ kiểm tra lại ở máy chủ. *@
                     @if (lesson.HocThu) { <small class="trial-tag">Học thử</small> }
                 }
-                else { <span>@lesson.TenBaiGiang · Dành cho học viên đã có quyền</span> }
+                else { <span>@lesson.TenBaiGiang - Dành cho học viên đã có quyền</span> }
             </li>
         }
         </ol>

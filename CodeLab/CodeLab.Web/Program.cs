@@ -35,7 +35,15 @@ builder.Services.AddRateLimiter(o =>
     o.RejectionStatusCode = 429;
     o.AddPolicy("login", ctx => RateLimitPartition.GetFixedWindowLimiter(ctx.Connection.RemoteIpAddress?.ToString() ?? "guest", _ => new FixedWindowRateLimiterOptions { PermitLimit = 10, Window = TimeSpan.FromMinutes(1), QueueLimit = 0 }));
 });
+builder.Services.AddScoped<PaymentService>();
+
+builder.Services.AddHttpClient<PayOsGateway>(client =>
+{
+    client.BaseAddress = new Uri("https://api-merchant.payos.vn/");
+    client.Timeout = TimeSpan.FromSeconds(30);
+});
 var app = builder.Build();
+
 if (!app.Environment.IsDevelopment()) { app.UseExceptionHandler("/Home/Loi"); app.UseHsts(); }
 app.UseHttpsRedirection();
 app.UseStaticFiles();

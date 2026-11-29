@@ -1,0 +1,23 @@
+@model List<DonHang>
+<h1>Đơn hàng của tôi</h1>
+<table class="table">
+<thead>
+<tr>
+<th>Mã</th>
+<th>Khóa học</th>
+<th>Số tiền</th>
+<th>Trạng thái</th>
+<th>
+</th>
+</tr>
+</thead>
+<tbody>@foreach(var row in Model){<tr>
+<td>@row.MaDonHang</td>
+<td>@row.TenKhoaHocLucMua</td>
+<td>@row.SoTien.ToString("N0") đ</td>
+<td>@row.TrangThai</td>
+<td>
+<a asp-action="ChiTiet" asp-route-id="@row.MaDonHang">Chi tiết</a>
+</td>
+</tr>}</tbody>
+</table>

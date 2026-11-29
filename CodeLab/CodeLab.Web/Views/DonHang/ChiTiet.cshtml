@@ -1,0 +1,17 @@
+@model DonHang
+<h1>Đơn hàng #@Model.MaDonHang</h1>
+<div class="card p-4">
+<h2>@Model.TenKhoaHocLucMua</h2>
+<p>@Model.SoTien.ToString("N0") đ · @Model.TrangThai</p>
+<p>Hạn thanh toán (UTC+7): @Model.HetHanLuc.AddHours(7).ToString("dd/MM/yyyy HH:mm")</p>
+@if(Model.TrangThai=="DaThanhToan"){<a class="btn btn-success" asp-controller="Home" asp-action="ChiTiet" asp-route-id="@Model.MaKhoaHoc">Vào học</a>}else{<p>Sau khi chuyển tiền, bấm kiểm tra. Quay về trang này chưa có nghĩa là đã thanh toán.</p>
+<div class="d-flex gap-2 flex-wrap">@if(Model.TrangThai=="ChoThanhToan"){<form method="post" asp-action="ThanhToan" asp-route-id="@Model.MaDonHang">
+<button class="btn btn-primary">Mở payOS</button>
+</form>
+<form method="post" asp-action="Huy" asp-route-id="@Model.MaDonHang">
+<button class="btn btn-outline-danger">Hủy đơn</button>
+</form>}<form method="post" asp-action="KiemTra" asp-route-id="@Model.MaDonHang">
+<button class="btn btn-outline-primary">Kiểm tra thanh toán</button>
+</form>
+</div>}</div>
+<h2>Lịch sử giao dịch</h2>@foreach(GiaoDichThanhToan p in ViewBag.Payments){<p>Mã @p.MaLenhThanhToan · @p.TrangThai · @(p.DaXacMinh?"Đã xác minh":"Chưa xác minh")</p>}

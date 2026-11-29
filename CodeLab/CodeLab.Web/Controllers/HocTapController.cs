@@ -26,19 +26,18 @@ public class HocTapController : Controller
     [AllowAnonymous]
     public async Task<IActionResult> BaiGiang(int id)
     {
+        // Nếu chưa đăng nhập thì userId = null, còn nếu đã đăng nhập thì userId là mã tài khoản.
         var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
-
         if (!User.IsInRole("Admin") && !await access.Lesson(userId, id))
             return userId == null ? Challenge() : Forbid();
-
+        
         var bai = await db.BaiGiang.FindAsync(id);
         if (bai == null)
             return NotFound();
-
         var taiLieu = await db.TaiLieu
             .Where(t => t.MaBaiGiang == id)
             .ToListAsync();
-
+        // Kiểm tra xem học viên đã hoàn thành bài giảng hay chưa để hiển thị nút "Đã hoàn thành".
         bool daHoanThanh = userId != null && await db.HoanThanhBaiGiang
             .AnyAsync(h => h.MaHocVien == userId &&
                            h.MaBaiGiang == id &&

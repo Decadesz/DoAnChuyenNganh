@@ -18,6 +18,7 @@ public class TaiLieuController : Controller
     {
         this.db = db;
         this.access = access;
+        // IWebHostEnvironment cung cấp thông tin về thư mục gốc của ứng dụng để xác định nơi lưu tệp.
         this.env = env;
     }
 
@@ -58,6 +59,7 @@ public class TaiLieuController : Controller
             await file.CopyToAsync(stream);
         }
         var original = Path.GetFileName(file.FileName);
+        // Nếu tên gốc quá dài, chỉ giữ 260 ký tự cuối để tránh lỗi lưu vào SQL Server.
         if (original.Length > 260)
             original = original[^260..];
         db.TaiLieu.Add(new()
@@ -86,6 +88,8 @@ public class TaiLieuController : Controller
         var row = await db.TaiLieu.FindAsync(id);
         if (row == null)
             return NotFound();
+        // Kiểm tra quyền truy cập bài giảng trước khi trả tệp. Admin có quyền tải về mọi tài liệu.
+        //ClaimTypes.NameIdentifier là tên claim mặc định lưu ID người dùng khi đăng nhập. User.FindFirstValue trả về giá trị claim đầu tiên có tên tương ứng.
         if (!User.IsInRole("Admin") && !await access.Lesson(User.FindFirstValue(ClaimTypes.NameIdentifier)!, row.MaBaiGiang))
             return Forbid();
         // Chỉ chấp nhận tên tệp để việc tải về luôn đọc trong thư mục đã cấu hình.

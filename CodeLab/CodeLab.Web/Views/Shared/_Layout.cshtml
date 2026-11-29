@@ -25,6 +25,10 @@
             <div class="nav-account">
                 @if (User.Identity?.IsAuthenticated == true)
                 {
+                    @if (User.IsInRole("HocVien"))
+                    {
+                        <a asp-controller="DonHang" asp-action="Index">Đơn hàng của tôi</a>
+                    }
                     <span class="account-name" title="@User.Identity.Name">@User.Identity.Name</span>
                     <a asp-controller="TaiKhoan" asp-action="DoiMatKhau">Đổi mật khẩu</a>
                     <form method="post" asp-controller="TaiKhoan" asp-action="DangXuat">
@@ -47,7 +51,7 @@
         }
         @RenderBody()
     </main>
-    <footer class="container site-footer">CodeLab · Học lập trình trực tuyến</footer>
+    <footer class="container site-footer">CodeLab - Học lập trình trực tuyến</footer>
     <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
     @await RenderSectionAsync("Scripts", required: false)
 </body>
