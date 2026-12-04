@@ -3,12 +3,48 @@
   "WorkspaceRootPath": "G:\\DoAn\\CodeLab\\",
   "Documents": [
     {
-      "AbsoluteMoniker": "D:0:0:{108F87EB-4F37-4F67-B256-5F95EA79DD1E}|CodeLab.Web\\CodeLab.Web.csproj|g:\\doan\\codelab\\codelab.web\\controllers\\tailieucontroller.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
-      "RelativeMoniker": "D:0:0:{108F87EB-4F37-4F67-B256-5F95EA79DD1E}|CodeLab.Web\\CodeLab.Web.csproj|solutionrelative:codelab.web\\controllers\\tailieucontroller.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+      "AbsoluteMoniker": "D:0:0:{108F87EB-4F37-4F67-B256-5F95EA79DD1E}|CodeLab.Web\\CodeLab.Web.csproj|g:\\doan\\codelab\\codelab.web\\app_data\\tailieu\\1ce53ed4aa05421bb59b975d5ec43b85.txt||{8B382828-6202-11D1-8870-0000F87579D2}",
+      "RelativeMoniker": "D:0:0:{108F87EB-4F37-4F67-B256-5F95EA79DD1E}|CodeLab.Web\\CodeLab.Web.csproj|solutionrelative:codelab.web\\app_data\\tailieu\\1ce53ed4aa05421bb59b975d5ec43b85.txt||{8B382828-6202-11D1-8870-0000F87579D2}"
     },
     {
-      "AbsoluteMoniker": "D:0:0:{108F87EB-4F37-4F67-B256-5F95EA79DD1E}|CodeLab.Web\\CodeLab.Web.csproj|g:\\doan\\codelab\\codelab.web\\views\\hoctap\\baigiang.cshtml||{40D31677-CBC0-4297-A9EF-89D907823A98}",
-      "RelativeMoniker": "D:0:0:{108F87EB-4F37-4F67-B256-5F95EA79DD1E}|CodeLab.Web\\CodeLab.Web.csproj|solutionrelative:codelab.web\\views\\hoctap\\baigiang.cshtml||{40D31677-CBC0-4297-A9EF-89D907823A98}"
+      "AbsoluteMoniker": "D:0:0:{108F87EB-4F37-4F67-B256-5F95EA79DD1E}|CodeLab.Web\\CodeLab.Web.csproj|g:\\doan\\codelab\\codelab.web\\controllers\\baigiangcontroller.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{108F87EB-4F37-4F67-B256-5F95EA79DD1E}|CodeLab.Web\\CodeLab.Web.csproj|solutionrelative:codelab.web\\controllers\\baigiangcontroller.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{108F87EB-4F37-4F67-B256-5F95EA79DD1E}|CodeLab.Web\\CodeLab.Web.csproj|g:\\doan\\codelab\\codelab.web\\controllers\\chuonghoccontroller.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{108F87EB-4F37-4F67-B256-5F95EA79DD1E}|CodeLab.Web\\CodeLab.Web.csproj|solutionrelative:codelab.web\\controllers\\chuonghoccontroller.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{108F87EB-4F37-4F67-B256-5F95EA79DD1E}|CodeLab.Web\\CodeLab.Web.csproj|g:\\doan\\codelab\\codelab.web\\controllers\\donhangcontroller.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{108F87EB-4F37-4F67-B256-5F95EA79DD1E}|CodeLab.Web\\CodeLab.Web.csproj|solutionrelative:codelab.web\\controllers\\donhangcontroller.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{108F87EB-4F37-4F67-B256-5F95EA79DD1E}|CodeLab.Web\\CodeLab.Web.csproj|g:\\doan\\codelab\\codelab.web\\controllers\\hoctapcontroller.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{108F87EB-4F37-4F67-B256-5F95EA79DD1E}|CodeLab.Web\\CodeLab.Web.csproj|solutionrelative:codelab.web\\controllers\\hoctapcontroller.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{108F87EB-4F37-4F67-B256-5F95EA79DD1E}|CodeLab.Web\\CodeLab.Web.csproj|g:\\doan\\codelab\\codelab.web\\controllers\\homecontroller.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{108F87EB-4F37-4F67-B256-5F95EA79DD1E}|CodeLab.Web\\CodeLab.Web.csproj|solutionrelative:codelab.web\\controllers\\homecontroller.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{108F87EB-4F37-4F67-B256-5F95EA79DD1E}|CodeLab.Web\\CodeLab.Web.csproj|g:\\doan\\codelab\\codelab.web\\controllers\\khoahoccontroller.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{108F87EB-4F37-4F67-B256-5F95EA79DD1E}|CodeLab.Web\\CodeLab.Web.csproj|solutionrelative:codelab.web\\controllers\\khoahoccontroller.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{108F87EB-4F37-4F67-B256-5F95EA79DD1E}|CodeLab.Web\\CodeLab.Web.csproj|g:\\doan\\codelab\\codelab.web\\controllers\\quantricontroller.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{108F87EB-4F37-4F67-B256-5F95EA79DD1E}|CodeLab.Web\\CodeLab.Web.csproj|solutionrelative:codelab.web\\controllers\\quantricontroller.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{108F87EB-4F37-4F67-B256-5F95EA79DD1E}|CodeLab.Web\\CodeLab.Web.csproj|g:\\doan\\codelab\\codelab.web\\controllers\\taikhoancontroller.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{108F87EB-4F37-4F67-B256-5F95EA79DD1E}|CodeLab.Web\\CodeLab.Web.csproj|solutionrelative:codelab.web\\controllers\\taikhoancontroller.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{108F87EB-4F37-4F67-B256-5F95EA79DD1E}|CodeLab.Web\\CodeLab.Web.csproj|g:\\doan\\codelab\\codelab.web\\controllers\\videocontroller.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{108F87EB-4F37-4F67-B256-5F95EA79DD1E}|CodeLab.Web\\CodeLab.Web.csproj|solutionrelative:codelab.web\\controllers\\videocontroller.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{108F87EB-4F37-4F67-B256-5F95EA79DD1E}|CodeLab.Web\\CodeLab.Web.csproj|g:\\doan\\codelab\\codelab.web\\controllers\\tailieucontroller.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{108F87EB-4F37-4F67-B256-5F95EA79DD1E}|CodeLab.Web\\CodeLab.Web.csproj|solutionrelative:codelab.web\\controllers\\tailieucontroller.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
     },
     {
       "AbsoluteMoniker": "D:0:0:{108F87EB-4F37-4F67-B256-5F95EA79DD1E}|CodeLab.Web\\CodeLab.Web.csproj|g:\\doan\\codelab\\codelab.web\\views\\home\\chitiet.cshtml||{40D31677-CBC0-4297-A9EF-89D907823A98}",
@@ -19,12 +55,8 @@
       "RelativeMoniker": "D:0:0:{108F87EB-4F37-4F67-B256-5F95EA79DD1E}|CodeLab.Web\\CodeLab.Web.csproj|solutionrelative:codelab.web\\views\\home\\index.cshtml||{40D31677-CBC0-4297-A9EF-89D907823A98}"
     },
     {
-      "AbsoluteMoniker": "D:0:0:{108F87EB-4F37-4F67-B256-5F95EA79DD1E}|CodeLab.Web\\CodeLab.Web.csproj|g:\\doan\\codelab\\codelab.web\\controllers\\homecontroller.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
-      "RelativeMoniker": "D:0:0:{108F87EB-4F37-4F67-B256-5F95EA79DD1E}|CodeLab.Web\\CodeLab.Web.csproj|solutionrelative:codelab.web\\controllers\\homecontroller.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
-    },
-    {
-      "AbsoluteMoniker": "D:0:0:{108F87EB-4F37-4F67-B256-5F95EA79DD1E}|CodeLab.Web\\CodeLab.Web.csproj|g:\\doan\\codelab\\codelab.web\\controllers\\hoctapcontroller.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
-      "RelativeMoniker": "D:0:0:{108F87EB-4F37-4F67-B256-5F95EA79DD1E}|CodeLab.Web\\CodeLab.Web.csproj|solutionrelative:codelab.web\\controllers\\hoctapcontroller.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+      "AbsoluteMoniker": "D:0:0:{108F87EB-4F37-4F67-B256-5F95EA79DD1E}|CodeLab.Web\\CodeLab.Web.csproj|g:\\doan\\codelab\\codelab.web\\views\\hoctap\\baigiang.cshtml||{40D31677-CBC0-4297-A9EF-89D907823A98}",
+      "RelativeMoniker": "D:0:0:{108F87EB-4F37-4F67-B256-5F95EA79DD1E}|CodeLab.Web\\CodeLab.Web.csproj|solutionrelative:codelab.web\\views\\hoctap\\baigiang.cshtml||{40D31677-CBC0-4297-A9EF-89D907823A98}"
     }
   ],
   "DocumentGroupContainers": [
@@ -39,31 +71,139 @@
             {
               "$type": "Document",
               "DocumentIndex": 0,
-              "Title": "TaiLieuController.cs",
-              "DocumentMoniker": "G:\\DoAn\\CodeLab\\CodeLab.Web\\Controllers\\TaiLieuController.cs",
-              "RelativeDocumentMoniker": "CodeLab.Web\\Controllers\\TaiLieuController.cs",
-              "ToolTip": "G:\\DoAn\\CodeLab\\CodeLab.Web\\Controllers\\TaiLieuController.cs",
-              "RelativeToolTip": "CodeLab.Web\\Controllers\\TaiLieuController.cs",
-              "ViewState": "AgIAAEYAAAAAAAAAAAAkwGAAAAAeAAAAAAAAAA==",
-              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
-              "WhenOpened": "2026-11-29T12:25:49.577Z",
+              "Title": "1ce53ed4aa05421bb59b975d5ec43b85.txt",
+              "DocumentMoniker": "G:\\DoAn\\CodeLab\\CodeLab.Web\\App_Data\\TaiLieu\\1ce53ed4aa05421bb59b975d5ec43b85.txt",
+              "RelativeDocumentMoniker": "CodeLab.Web\\App_Data\\TaiLieu\\1ce53ed4aa05421bb59b975d5ec43b85.txt",
+              "ToolTip": "G:\\DoAn\\CodeLab\\CodeLab.Web\\App_Data\\TaiLieu\\1ce53ed4aa05421bb59b975d5ec43b85.txt",
+              "RelativeToolTip": "CodeLab.Web\\App_Data\\TaiLieu\\1ce53ed4aa05421bb59b975d5ec43b85.txt",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.003109|",
+              "WhenOpened": "2026-12-04T15:19:43.265Z",
               "EditorCaption": ""
             },
             {
               "$type": "Document",
               "DocumentIndex": 1,
-              "Title": "BaiGiang.cshtml",
-              "DocumentMoniker": "G:\\DoAn\\CodeLab\\CodeLab.Web\\Views\\HocTap\\BaiGiang.cshtml",
-              "RelativeDocumentMoniker": "CodeLab.Web\\Views\\HocTap\\BaiGiang.cshtml",
-              "ToolTip": "G:\\DoAn\\CodeLab\\CodeLab.Web\\Views\\HocTap\\BaiGiang.cshtml",
-              "RelativeToolTip": "CodeLab.Web\\Views\\HocTap\\BaiGiang.cshtml",
-              "ViewState": "AgIAACoAAAAAAAAAAAAAADsAAAAFAAAAAAAAAA==",
-              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000759|",
-              "WhenOpened": "2026-11-29T12:23:53.911Z"
+              "Title": "BaiGiangController.cs",
+              "DocumentMoniker": "G:\\DoAn\\CodeLab\\CodeLab.Web\\Controllers\\BaiGiangController.cs",
+              "RelativeDocumentMoniker": "CodeLab.Web\\Controllers\\BaiGiangController.cs",
+              "ToolTip": "G:\\DoAn\\CodeLab\\CodeLab.Web\\Controllers\\BaiGiangController.cs",
+              "RelativeToolTip": "CodeLab.Web\\Controllers\\BaiGiangController.cs",
+              "ViewState": "AgIAABgAAAAAAAAAAAA5wAAAAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-12-04T15:19:38.312Z"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 8,
+              "Title": "TaiKhoanController.cs",
+              "DocumentMoniker": "G:\\DoAn\\CodeLab\\CodeLab.Web\\Controllers\\TaiKhoanController.cs",
+              "RelativeDocumentMoniker": "CodeLab.Web\\Controllers\\TaiKhoanController.cs",
+              "ToolTip": "G:\\DoAn\\CodeLab\\CodeLab.Web\\Controllers\\TaiKhoanController.cs",
+              "RelativeToolTip": "CodeLab.Web\\Controllers\\TaiKhoanController.cs",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-12-04T15:19:33.719Z"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 9,
+              "Title": "VideoController.cs",
+              "DocumentMoniker": "G:\\DoAn\\CodeLab\\CodeLab.Web\\Controllers\\VideoController.cs",
+              "RelativeDocumentMoniker": "CodeLab.Web\\Controllers\\VideoController.cs",
+              "ToolTip": "G:\\DoAn\\CodeLab\\CodeLab.Web\\Controllers\\VideoController.cs",
+              "RelativeToolTip": "CodeLab.Web\\Controllers\\VideoController.cs",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-12-04T15:19:32.511Z"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 2,
+              "Title": "ChuongHocController.cs",
+              "DocumentMoniker": "G:\\DoAn\\CodeLab\\CodeLab.Web\\Controllers\\ChuongHocController.cs",
+              "RelativeDocumentMoniker": "CodeLab.Web\\Controllers\\ChuongHocController.cs",
+              "ToolTip": "G:\\DoAn\\CodeLab\\CodeLab.Web\\Controllers\\ChuongHocController.cs",
+              "RelativeToolTip": "CodeLab.Web\\Controllers\\ChuongHocController.cs",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-12-04T15:19:19.019Z"
             },
             {
               "$type": "Document",
               "DocumentIndex": 3,
+              "Title": "DonHangController.cs",
+              "DocumentMoniker": "G:\\DoAn\\CodeLab\\CodeLab.Web\\Controllers\\DonHangController.cs",
+              "RelativeDocumentMoniker": "CodeLab.Web\\Controllers\\DonHangController.cs",
+              "ToolTip": "G:\\DoAn\\CodeLab\\CodeLab.Web\\Controllers\\DonHangController.cs",
+              "RelativeToolTip": "CodeLab.Web\\Controllers\\DonHangController.cs",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-12-04T15:19:18.494Z"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 10,
+              "Title": "TaiLieuController.cs",
+              "DocumentMoniker": "G:\\DoAn\\CodeLab\\CodeLab.Web\\Controllers\\TaiLieuController.cs",
+              "RelativeDocumentMoniker": "CodeLab.Web\\Controllers\\TaiLieuController.cs",
+              "ToolTip": "G:\\DoAn\\CodeLab\\CodeLab.Web\\Controllers\\TaiLieuController.cs",
+              "RelativeToolTip": "CodeLab.Web\\Controllers\\TaiLieuController.cs",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-12-04T15:19:16.402Z"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 6,
+              "Title": "KhoaHocController.cs",
+              "DocumentMoniker": "G:\\DoAn\\CodeLab\\CodeLab.Web\\Controllers\\KhoaHocController.cs",
+              "RelativeDocumentMoniker": "CodeLab.Web\\Controllers\\KhoaHocController.cs",
+              "ToolTip": "G:\\DoAn\\CodeLab\\CodeLab.Web\\Controllers\\KhoaHocController.cs",
+              "RelativeToolTip": "CodeLab.Web\\Controllers\\KhoaHocController.cs",
+              "ViewState": "AgIAAA4AAAAAAAAAAIA1wCAAAAAiAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-12-04T15:18:50.468Z"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 5,
+              "Title": "HomeController.cs",
+              "DocumentMoniker": "G:\\DoAn\\CodeLab\\CodeLab.Web\\Controllers\\HomeController.cs",
+              "RelativeDocumentMoniker": "CodeLab.Web\\Controllers\\HomeController.cs",
+              "ToolTip": "G:\\DoAn\\CodeLab\\CodeLab.Web\\Controllers\\HomeController.cs",
+              "RelativeToolTip": "CodeLab.Web\\Controllers\\HomeController.cs",
+              "ViewState": "AgIAAAsAAAAAAAAAAAAQwAAAAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-12-04T14:34:55.519Z"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 7,
+              "Title": "QuanTriController.cs",
+              "DocumentMoniker": "G:\\DoAn\\CodeLab\\CodeLab.Web\\Controllers\\QuanTriController.cs",
+              "RelativeDocumentMoniker": "CodeLab.Web\\Controllers\\QuanTriController.cs",
+              "ToolTip": "G:\\DoAn\\CodeLab\\CodeLab.Web\\Controllers\\QuanTriController.cs",
+              "RelativeToolTip": "CodeLab.Web\\Controllers\\QuanTriController.cs",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAAAgAAAAPAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-12-04T14:34:11.874Z"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 11,
+              "Title": "ChiTiet.cshtml",
+              "DocumentMoniker": "G:\\DoAn\\CodeLab\\CodeLab.Web\\Views\\Home\\ChiTiet.cshtml",
+              "RelativeDocumentMoniker": "CodeLab.Web\\Views\\Home\\ChiTiet.cshtml",
+              "ToolTip": "G:\\DoAn\\CodeLab\\CodeLab.Web\\Views\\Home\\ChiTiet.cshtml",
+              "RelativeToolTip": "CodeLab.Web\\Views\\Home\\ChiTiet.cshtml",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000759|",
+              "WhenOpened": "2026-12-04T14:26:36.033Z"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 12,
               "Title": "Index.cshtml",
               "DocumentMoniker": "G:\\DoAn\\CodeLab\\CodeLab.Web\\Views\\Home\\Index.cshtml",
               "RelativeDocumentMoniker": "CodeLab.Web\\Views\\Home\\Index.cshtml",
@@ -71,43 +211,31 @@
               "RelativeToolTip": "CodeLab.Web\\Views\\Home\\Index.cshtml",
               "ViewState": "AgIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000759|",
-              "WhenOpened": "2026-11-29T12:20:23.637Z"
+              "WhenOpened": "2026-12-04T14:26:23.118Z"
             },
             {
               "$type": "Document",
-              "DocumentIndex": 5,
+              "DocumentIndex": 13,
+              "Title": "BaiGiang.cshtml",
+              "DocumentMoniker": "G:\\DoAn\\CodeLab\\CodeLab.Web\\Views\\HocTap\\BaiGiang.cshtml",
+              "RelativeDocumentMoniker": "CodeLab.Web\\Views\\HocTap\\BaiGiang.cshtml",
+              "ToolTip": "G:\\DoAn\\CodeLab\\CodeLab.Web\\Views\\HocTap\\BaiGiang.cshtml",
+              "RelativeToolTip": "CodeLab.Web\\Views\\HocTap\\BaiGiang.cshtml",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000759|",
+              "WhenOpened": "2026-12-04T14:26:01.593Z"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 4,
               "Title": "HocTapController.cs",
               "DocumentMoniker": "G:\\DoAn\\CodeLab\\CodeLab.Web\\Controllers\\HocTapController.cs",
               "RelativeDocumentMoniker": "CodeLab.Web\\Controllers\\HocTapController.cs",
               "ToolTip": "G:\\DoAn\\CodeLab\\CodeLab.Web\\Controllers\\HocTapController.cs",
               "RelativeToolTip": "CodeLab.Web\\Controllers\\HocTapController.cs",
-              "ViewState": "AgIAAA4AAAAAAAAAAAAQwB4AAAA7AAAAAAAAAA==",
+              "ViewState": "AgIAABAAAAAAAAAAAAA1wC0AAAAiAAAAAAAAAA==",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
               "WhenOpened": "2026-11-29T12:17:15.809Z"
-            },
-            {
-              "$type": "Document",
-              "DocumentIndex": 4,
-              "Title": "HomeController.cs",
-              "DocumentMoniker": "G:\\DoAn\\CodeLab\\CodeLab.Web\\Controllers\\HomeController.cs",
-              "RelativeDocumentMoniker": "CodeLab.Web\\Controllers\\HomeController.cs",
-              "ToolTip": "G:\\DoAn\\CodeLab\\CodeLab.Web\\Controllers\\HomeController.cs",
-              "RelativeToolTip": "CodeLab.Web\\Controllers\\HomeController.cs",
-              "ViewState": "AgIAAAYAAAAAAAAAAAAAACkAAAAcAAAAAAAAAA==",
-              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
-              "WhenOpened": "2026-11-29T12:13:03.959Z"
-            },
-            {
-              "$type": "Document",
-              "DocumentIndex": 2,
-              "Title": "ChiTiet.cshtml",
-              "DocumentMoniker": "G:\\DoAn\\CodeLab\\CodeLab.Web\\Views\\Home\\ChiTiet.cshtml",
-              "RelativeDocumentMoniker": "CodeLab.Web\\Views\\Home\\ChiTiet.cshtml",
-              "ToolTip": "G:\\DoAn\\CodeLab\\CodeLab.Web\\Views\\Home\\ChiTiet.cshtml",
-              "RelativeToolTip": "CodeLab.Web\\Views\\Home\\ChiTiet.cshtml",
-              "ViewState": "AgIAAAAAAAAAAAAAAAAAABYAAAAIAAAAAAAAAA==",
-              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000759|",
-              "WhenOpened": "2026-11-29T11:49:32.747Z"
             }
           ]
         }
