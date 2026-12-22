@@ -27,18 +27,18 @@ public class HomeController : Controller
     }
     public async Task<IActionResult> ChiTiet(int id)
     {
-        var course = await db.KhoaHoc.AsNoTracking().FirstOrDefaultAsync(x => x.MaKhoaHoc == id && x.HienThi);
+        // Khóa đã ẩn vẫn cho học viên có quyền xem lộ trình.
+        var userId = User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value;
+        bool coQuyen = userId != null && await db.QuyenHoc.AnyAsync(x => x.MaHocVien == userId && x.MaKhoaHoc == id);
+        ViewBag.CoQuyen = coQuyen;
+        var course = await db.KhoaHoc.AsNoTracking().FirstOrDefaultAsync(x => x.MaKhoaHoc == id && (x.HienThi || coQuyen));
         if (course == null) return NotFound();
         ViewBag.Chuong = await db.ChuongHoc.AsNoTracking().Where(x => x.MaKhoaHoc == id)
             .OrderBy(x => x.ThuTu).ToListAsync();
         ViewBag.Bai = await db.BaiGiang.AsNoTracking().Where(x => x.MaKhoaHoc == id && x.HienThi)
             .OrderBy(x => x.ThuTu)
             // Chỉ lấy trường cần cho lộ trình. Nội dung và video được tải ở action bài giảng sau khi xét quyền.
-            .Select(x => new LessonOutline(x.MaBaiGiang, x.MaChuong, x.TenBaiGiang,x.ThuTu, x.HocThu)).ToListAsync();
-        // Đọc ID từ thông tin xác thực. Khách chưa đăng nhập sẽ không có ID học viên.
-        var userId = User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value;
-        // AnyAsync chỉ hỏi database có dòng quyền học ứng với tài khoản và khóa này hay không.
-        ViewBag.CoQuyen = await db.QuyenHoc.AnyAsync(x => x.MaHocVien == userId && x.MaKhoaHoc == id);
+            .Select(x => new LessonOutline(x.MaBaiGiang, x.MaChuong, x.TenBaiGiang, x.ThuTu, x.HocThu)).ToListAsync();
         return View(course);
     }
     public IActionResult TuChoi() { Response.StatusCode = 403; return View(); }

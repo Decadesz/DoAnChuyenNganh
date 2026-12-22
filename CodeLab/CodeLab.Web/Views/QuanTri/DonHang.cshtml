@@ -1,0 +1,229 @@
+﻿@model IEnumerable<DonHang>
+
+@{
+    ViewData["Title"] = "Quản lý đơn hàng";
+
+    // Nhận danh sách học viên từ Controller.
+    var hocVien = (Dictionary<string, ApplicationUser>)ViewBag.HocVien;
+
+    string trangThai = ViewBag.TrangThai ?? "";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h1>Quản lý đơn hàng</h1>
+        <p class="text-secondary mb-0">
+            Tra cứu đơn hàng và tình trạng thanh toán của học viên.
+        </p>
+    </div>
+
+    <span class="badge bg-primary fs-6">
+        @Model.Count() đơn hàng
+    </span>
+</div>
+
+<div class="card p-4 mb-4">
+
+    <form asp-controller="QuanTri"
+          asp-action="DonHang"
+          method="get">
+
+        <div class="row g-3">
+
+            <div class="col-md-6">
+                <label for="tuKhoa" class="form-label">
+                    Từ khóa tìm kiếm
+                </label>
+
+                <input type="text"
+                       id="tuKhoa"
+                       name="tuKhoa"
+                       value="@ViewBag.TuKhoa"
+                       class="form-control"
+                       placeholder="Mã đơn, học viên, email, khóa học..." />
+            </div>
+
+            <div class="col-md-3">
+                <label for="trangThai" class="form-label">
+                    Trạng thái thanh toán
+                </label>
+
+                <select id="trangThai"
+                        name="trangThai"
+                        class="form-select">
+
+                    <option value="">Tất cả trạng thái</option>
+
+                    <option value="ChoThanhToan"
+                            selected="@(trangThai == "ChoThanhToan")">
+                        Chờ thanh toán
+                    </option>
+
+                    <option value="DaThanhToan"
+                            selected="@(trangThai == "DaThanhToan")">
+                        Đã thanh toán
+                    </option>
+
+                    <option value="DaHuy"
+                            selected="@(trangThai == "DaHuy")">
+                        Đã hủy
+                    </option>
+
+                    <option value="HetHan"
+                            selected="@(trangThai == "HetHan")">
+                        Hết hạn
+                    </option>
+
+                </select>
+            </div>
+
+            <div class="col-md-3 d-flex align-items-end gap-2">
+
+                <button type="submit" class="btn btn-primary">
+                    Tìm kiếm
+                </button>
+
+                <a asp-action="DonHang"
+                   class="btn btn-outline-secondary">
+                    Đặt lại
+                </a>
+
+            </div>
+
+        </div>
+    </form>
+</div>
+
+<div class="card p-3">
+
+    <div class="table-responsive">
+
+        <table class="table table-hover align-middle mb-0">
+
+            <thead>
+                <tr>
+                    <th>Mã đơn</th>
+                    <th>Học viên</th>
+                    <th>Khóa học</th>
+                    <th>Số tiền</th>
+                    <th>Ngày tạo</th>
+                    <th>Ngày thanh toán</th>
+                    <th>Trạng thái</th>
+                    <th>Thao tác</th>
+                </tr>
+            </thead>
+
+            <tbody>
+
+                @if (!Model.Any())
+                {
+                    <tr>
+                        <td colspan="8"
+                            class="text-center text-secondary py-4">
+                            Không tìm thấy đơn hàng.
+                        </td>
+                    </tr>
+                }
+
+                @foreach (var item in Model)
+                {
+                    <tr>
+                        <td>
+                            <strong>#@item.MaDonHang</strong>
+                        </td>
+
+                        <td>
+                            @* Kiểm tra mã học viên có trong Dictionary. *@
+                            @if (hocVien.ContainsKey(item.MaHocVien))
+                            {
+                                <div>
+                                    @hocVien[item.MaHocVien].HoTen
+                                </div>
+
+                                <small class="text-secondary">
+                                    @hocVien[item.MaHocVien].Email
+                                </small>
+                            }
+                            else
+                            {
+                                <span>Không tìm thấy học viên</span>
+                            }
+                        </td>
+
+                        <td>
+                            @item.TenKhoaHocLucMua
+                        </td>
+
+                        <td class="text-nowrap">
+                            @item.SoTien.ToString("N0") đ
+                        </td>
+
+                        <td class="text-nowrap">
+                            @* Database đang lưu ngày tạo theo UTC.
+                               Cộng 7 giờ để hiển thị giờ Việt Nam. *@
+                            @item.NgayTao.AddHours(7).ToString("dd/MM/yyyy HH:mm")
+                        </td>
+
+                        <td class="text-nowrap">
+
+                            @if (item.NgayThanhToan != null)
+                            {
+                                @item.NgayThanhToan.Value.AddHours(7).ToString("dd/MM/yyyy HH:mm")
+                            }
+                            else
+                            {
+                                <span class="text-secondary">—</span>
+                            }
+
+                        </td>
+
+                        <td>
+
+                            @if (item.TrangThai == "DaThanhToan")
+                            {
+                                <span class="badge bg-success">
+                                    Đã thanh toán
+                                </span>
+                            }
+                            else if (item.TrangThai == "ChoThanhToan")
+                            {
+                                <span class="badge bg-warning text-dark">
+                                    Chờ thanh toán
+                                </span>
+                            }
+                            else if (item.TrangThai == "DaHuy")
+                            {
+                                <span class="badge bg-danger">
+                                    Đã hủy
+                                </span>
+                            }
+                            else if (item.TrangThai == "HetHan")
+                            {
+                                <span class="badge bg-secondary">
+                                    Hết hạn
+                                </span>
+                            }
+                            else
+                            {
+                                @item.TrangThai
+                            }
+
+                        </td>
+
+                        <td>
+                            <a asp-controller="DonHang"
+                               asp-action="ChiTiet"
+                               asp-route-id="@item.MaDonHang"
+                               class="btn btn-outline-primary btn-sm text-nowrap">
+                                Chi tiết
+                            </a>
+                        </td>
+
+                    </tr>
+                }
+
+            </tbody>
+        </table>
+
+    </div>
+</div>

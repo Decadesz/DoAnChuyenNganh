@@ -36,6 +36,7 @@ builder.Services.AddRateLimiter(o =>
     o.AddPolicy("login", ctx => RateLimitPartition.GetFixedWindowLimiter(ctx.Connection.RemoteIpAddress?.ToString() ?? "guest", _ => new FixedWindowRateLimiterOptions { PermitLimit = 10, Window = TimeSpan.FromMinutes(1), QueueLimit = 0 }));
 });
 builder.Services.AddScoped<PaymentService>();
+builder.Services.AddHostedService<DonHangHetHanService>();
 
 builder.Services.AddHttpClient<PayOsGateway>(client =>
 {

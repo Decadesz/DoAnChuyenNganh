@@ -48,11 +48,24 @@ public class HocTapController : Controller
     [HttpPost]
     public async Task<IActionResult> HoanThanh(int id)
     {
-        if (!await access.Lesson(U, id))
-            return Forbid();
         var l = await db.BaiGiang.FindAsync(id);
+
         if (l == null)
             return NotFound();
+
+        // Kiểm tra bài giảng có được phép truy cập hay không.
+        if (!await access.Lesson(U, id))
+            return Forbid();
+
+        // Chỉ học viên đã có quyền học khóa này
+        // mới được xác nhận hoàn thành bài giảng.
+        if (!await access.Enrolled(U, l.MaKhoaHoc))
+        {
+            TempData["Message"] =
+                "Bạn cần đăng ký khóa học để đánh dấu hoàn thành.";
+
+            return RedirectToAction(nameof(BaiGiang), new { id });
+        }
         // FindAsync đọc theo khóa ghép gồm mã học viên và mã bài.
         var r = await db.HoanThanhBaiGiang.FindAsync(U, id);
         // Gửi xác nhận lần nữa thì quay lại bài và giữ thời điểm hoàn thành cũ.

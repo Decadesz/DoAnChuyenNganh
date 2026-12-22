@@ -3,6 +3,11 @@ using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
 namespace CodeLab.Web.Services;
+// Phân biệt phản hồi nghiệp vụ với mất kết nối, lỗi HTTP và dữ liệu hỏng.
+public sealed class PayOsRejectedException() : InvalidOperationException("payOS từ chối yêu cầu. Vui lòng kiểm tra lại giao dịch.")
+{
+}
+
 public record PaymentLink(string Id, string Url);
 public record PaymentStatus(long OrderCode, decimal Amount, decimal AmountPaid, string Status, string Id);
 public class PayOsGateway(HttpClient client, IConfiguration config)
@@ -20,13 +25,35 @@ public class PayOsGateway(HttpClient client, IConfiguration config)
             request.Content = JsonContent.Create(body);
         using var response = await client.SendAsync(request);
         response.EnsureSuccessStatusCode();
-        using var json = JsonDocument.Parse(await response.Content.ReadAsStringAsync());
-        var root = json.RootElement;
-        if (root.GetProperty("code").GetString() != "00")
-            throw new InvalidOperationException("payOS chưa xử lý được yêu cầu. Hãy kiểm tra trạng thái trước khi thử lại.");
-        return root.GetProperty("data").Clone();
+        try
+        {
+            using var json = JsonDocument.Parse(await response.Content.ReadAsStringAsync());
+            var root = json.RootElement;
+            var result = root.GetProperty("code").GetString();
+            if (string.IsNullOrWhiteSpace(result) || !result.All(char.IsAsciiDigit))
+                throw new JsonException();
+            if (result != "00")
+            {
+                if (string.IsNullOrWhiteSpace(root.GetProperty("desc").GetString()))
+                    throw new JsonException();
+                throw new PayOsRejectedException();
+            }
+            return root.GetProperty("data").Clone();
+        }
+        catch (Exception ex) when (ex is JsonException or KeyNotFoundException)
+        {
+            throw new InvalidOperationException("Phản hồi payOS không đầy đủ. Hãy kiểm tra thanh toán.", ex);
+        }
     }
-    public async Task<PaymentLink> Create(long code, decimal amount, long localId, DateTime expires)
+
+    public void ValidateSettings()
+    {
+        if (!Configured)
+            throw new InvalidOperationException("Chưa cấu hình payOS.");
+        _ = PublicOrigin();
+    }
+
+    private string PublicOrigin()
     {
         var origin = (config["PayOS:PublicBaseUrl"] ?? "").TrimEnd('/');
         if (!Uri.TryCreate(origin, UriKind.Absolute, out var publicUri)
@@ -38,6 +65,12 @@ public class PayOsGateway(HttpClient client, IConfiguration config)
             throw new InvalidOperationException(
                 "PayOS:PublicBaseUrl phải là địa chỉ HTTPS của website.");
         }
+        return origin;
+    }
+
+    public async Task<PaymentLink> Create(long code, decimal amount, long localId, DateTime expires)
+    {
+        var origin = PublicOrigin();
         var returnUrl = origin + "/DonHang/ChiTiet/" + localId;
         var cancelUrl = returnUrl;
         var description = "CODELAB";
@@ -52,17 +85,41 @@ public class PayOsGateway(HttpClient client, IConfiguration config)
             expiredAt = new DateTimeOffset(DateTime.SpecifyKind(expires, DateTimeKind.Utc)).ToUnixTimeSeconds(),
             signature
         });
-        if (data.GetProperty("orderCode").GetInt64() != code || data.GetProperty("amount").GetDecimal() != amount)
-            throw new InvalidOperationException("Mã hoặc số tiền từ payOS không khớp.");
-        var url = data.GetProperty("checkoutUrl").GetString()!;
-        if (!Uri.TryCreate(url, UriKind.Absolute, out var uri) || uri.Scheme != "https" || uri.Host != "pay.payos.vn")
-            throw new InvalidOperationException("Địa chỉ thanh toán không hợp lệ.");
-        return new(data.GetProperty("paymentLinkId").GetString()!, url);
+        return ParseResponse<PaymentLink>(() =>
+        {
+            if (data.GetProperty("orderCode").GetInt64() != code || data.GetProperty("amount").GetDecimal() != amount)
+                throw new JsonException();
+            var url = data.GetProperty("checkoutUrl").GetString();
+            var id = data.GetProperty("paymentLinkId").GetString();
+            if (string.IsNullOrWhiteSpace(id) || !Uri.TryCreate(url, UriKind.Absolute, out var uri)
+                || uri.Scheme != "https" || uri.Host != "pay.payos.vn")
+                throw new JsonException();
+            return new PaymentLink(id, url);
+        });
     }
+
+    private static T ParseResponse<T>(Func<T> parse)
+    {
+        try { return parse(); }
+        catch (Exception ex) when (ex is JsonException or KeyNotFoundException or FormatException or InvalidOperationException)
+        {
+            throw new InvalidOperationException("Dữ liệu payOS thiếu hoặc không khớp. Không chuyển thêm tiền.", ex);
+        }
+    }
+
     public async Task<PaymentStatus> Get(long code)
     {
         var d = await Request(HttpMethod.Get, "v2/payment-requests/" + code);
-        return new(d.GetProperty("orderCode").GetInt64(), d.GetProperty("amount").GetDecimal(), d.GetProperty("amountPaid").GetDecimal(), d.GetProperty("status").GetString()!, d.GetProperty("id").GetString()!);
+        return ParseResponse<PaymentStatus>(() =>
+        {
+            var id = d.GetProperty("id").GetString();
+            var status = d.GetProperty("status").GetString();
+            var paid = d.GetProperty("amountPaid").GetDecimal();
+            if (d.GetProperty("orderCode").GetInt64() != code || string.IsNullOrWhiteSpace(id)
+                || string.IsNullOrWhiteSpace(status) || paid < 0)
+                throw new JsonException();
+            return new PaymentStatus(code, d.GetProperty("amount").GetDecimal(), paid, status, id);
+        });
     }
     public async Task Cancel(long code) => await Request(HttpMethod.Post, $"v2/payment-requests/{code}/cancel", new { cancellationReason = "Nguoi hoc huy don" });
     // Webhook payment-requests contains scalar fields; reject unsupported objects rather than guessing.

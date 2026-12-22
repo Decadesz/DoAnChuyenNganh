@@ -1,17 +1,253 @@
 @model DonHang
-<h1>Đơn hàng #@Model.MaDonHang</h1>
+
+@{
+    ViewData["Title"] = "Chi tiết đơn hàng";
+
+    bool quaHan = Model.HetHanLuc <= DateTime.UtcNow;
+    bool laAdmin = User.IsInRole("Admin");
+
+    // Nhận danh sách giao dịch từ action ChiTiet.
+    var giaoDich = (List<GiaoDichThanhToan>)ViewBag.Payments;
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+
+    <h1>Chi tiết đơn hàng #@Model.MaDonHang</h1>
+
+    @if (laAdmin)
+    {
+        <a asp-controller="QuanTri" asp-action="DonHang" class="btn btn-outline-secondary">Quay lại quản lý đơn hàng</a>
+    }
+    else
+    {
+        <a asp-controller="DonHang" asp-action="Index" class="btn btn-outline-secondary">Đơn hàng của tôi</a>
+    }
+
+</div>
+
+<div class="card p-4 mb-4">
+
+    <h3 class="mb-4">@Model.TenKhoaHocLucMua</h3>
+
+    <dl class="row">
+
+        <dt class="col-sm-4">Mã đơn hàng</dt>
+        <dd class="col-sm-8">@Model.MaDonHang</dd>
+
+        <dt class="col-sm-4">Số tiền</dt>
+        <dd class="col-sm-8 text-success fw-bold">
+            @Model.SoTien.ToString("N0") đ
+        </dd>
+
+        <dt class="col-sm-4">Ngày tạo</dt>
+        <dd class="col-sm-8">
+            @Model.NgayTao.AddHours(7).ToString("dd/MM/yyyy HH:mm")
+        </dd>
+
+        <dt class="col-sm-4">Hạn thanh toán</dt>
+        <dd class="col-sm-8">
+            @Model.HetHanLuc.AddHours(7).ToString("dd/MM/yyyy HH:mm")
+        </dd>
+
+        <dt class="col-sm-4">Ngày thanh toán</dt>
+        <dd class="col-sm-8">
+
+            @if (Model.NgayThanhToan != null)
+            {
+                @Model.NgayThanhToan.Value.AddHours(7).ToString("dd/MM/yyyy HH:mm")
+            }
+            else
+            {
+                <span>Chưa thanh toán</span>
+            }
+
+        </dd>
+
+        <dt class="col-sm-4">Trạng thái</dt>
+        <dd class="col-sm-8">
+
+            @if (Model.TrangThai == "ChoThanhToan" && quaHan)
+            {
+                <span class="badge bg-secondary">@(giaoDich.Any() ? "Quá hạn, cần đối soát" : "Hết hạn")</span>
+            }
+            else if (Model.TrangThai == "DaThanhToan")
+            {
+                <span class="badge bg-success">
+                    Đã thanh toán
+                </span>
+            }
+            else if (Model.TrangThai == "ChoThanhToan")
+            {
+                <span class="badge bg-warning text-dark">
+                    Chờ thanh toán
+                </span>
+            }
+            else if (Model.TrangThai == "DaHuy")
+            {
+                <span class="badge bg-danger">
+                    Đã hủy
+                </span>
+            }
+            else if (Model.TrangThai == "HetHan")
+            {
+                <span class="badge bg-secondary">
+                    Hết hạn
+                </span>
+            }
+            else
+            {
+                @Model.TrangThai
+            }
+
+        </dd>
+
+    </dl>
+
+    <div class="d-flex gap-2 flex-wrap">
+
+        @* Chỉ hiển thị chức năng mua và học cho học viên. *@
+        @if (!laAdmin)
+        {
+            if (ViewBag.CoQuyen == true)
+            {
+                <a asp-controller="Home" asp-action="ChiTiet" asp-route-id="@Model.MaKhoaHoc" class="btn btn-success">Vào học</a>
+            }
+            else if (Model.TrangThai == "ChoThanhToan" && !quaHan)
+            {
+                <form asp-controller="DonHang" asp-action="ThanhToan" asp-route-id="@Model.MaDonHang" method="post">
+                    <button type="submit" class="btn btn-primary">Mở payOS</button>
+                </form>
+
+                <form asp-controller="DonHang" asp-action="Huy" asp-route-id="@Model.MaDonHang" method="post" onsubmit="return confirm('Bạn có chắc muốn hủy đơn hàng này?')">
+                    <button type="submit" class="btn btn-outline-danger">Hủy đơn</button>
+                </form>
+            }
+            else if (Model.TrangThai == "DaThanhToan")
+            {
+                <span>Chưa tìm thấy quyền học. Vui lòng liên hệ quản trị viên.</span>
+            }
+            else if (Model.TrangThai == "DaHuy" || Model.TrangThai == "HetHan" || (Model.TrangThai == "ChoThanhToan" && quaHan && !giaoDich.Any()))
+            {
+                if (ViewBag.CoTheMua == true)
+                {
+                    <a asp-controller="Home" asp-action="ChiTiet" asp-route-id="@Model.MaKhoaHoc" class="btn btn-primary">Mua lại khóa học</a>
+                }
+                else
+                {
+                    <span>Khóa học hiện không mở bán.</span>
+                }
+            }
+        }
+
+        @* Admin có thể đối soát cả đơn đã hủy hoặc hết hạn. *@
+        @if (giaoDich.Any() && (laAdmin ? Model.TrangThai != "DaThanhToan" : Model.TrangThai == "ChoThanhToan"))
+        {
+            <form asp-controller="DonHang" asp-action="KiemTra" asp-route-id="@Model.MaDonHang" method="post">
+                <button type="submit" class="btn btn-outline-primary">Kiểm tra thanh toán</button>
+            </form>
+        }
+
+    </div>
+
+    @if (laAdmin && Model.TrangThai == "ChoThanhToan" && Model.HetHanLuc <= DateTime.UtcNow.AddMinutes(-2)
+    && Model.NgayThanhToan == null && giaoDich.Any(x => x.TrangThai == "KhoiTao" && x.MaPaymentLink == null
+    && !x.DaXacMinh && x.MaThamChieu == null && x.ThoiDiemThanhToan == null))
+    {
+        <form asp-controller="DonHang" asp-action="XuLyKhoiTao" asp-route-id="@Model.MaDonHang" method="post" class="mt-3 border rounded p-3">
+            <h4>Đối chiếu giao dịch chưa tạo được liên kết</h4>
+            <p>Kiểm tra đúng kênh thu payOS và sao kê ngân hàng. Nếu đã có liên kết, có tiền về hoặc chưa chắc chắn, dùng nút Kiểm tra thanh toán phía trên.</p>
+            <label for="maLenh">Nhập lại mã lệnh thanh toán đã đối chiếu</label>
+            <input id="maLenh" name="maLenh" type="text" inputmode="numeric" pattern="[0-9]+" required class="form-control mb-2" />
+            <label><input type="checkbox" name="daDoiChieu" value="true" required /> Tôi xác nhận không có liên kết và không nhận tiền cho mã này.</label>
+            <div class="mt-2"><button type="submit" class="btn btn-outline-danger">Kiểm tra lại và xử lý đơn quá hạn</button></div>
+        </form>
+    }
+
+    @if (!laAdmin && Model.TrangThai == "ChoThanhToan" && quaHan && giaoDich.Any())
+    {
+        <p class="text-warning mt-3 mb-0">Đã quá hạn. Không chuyển thêm tiền. Hãy kiểm tra thanh toán hoặc liên hệ quản trị viên nếu chưa xác định được kết quả.</p>
+    }
+    else if (!laAdmin && Model.TrangThai == "ChoThanhToan" && !quaHan && ViewBag.CoQuyen != true)
+    {
+        <p class="text-secondary mt-3 mb-0">
+            Sau khi chuyển tiền, vui lòng kiểm tra trạng thái thanh toán.
+            Hệ thống sẽ cấp quyền học khi giao dịch được xác minh.
+        </p>
+    }
+
+</div>
+
 <div class="card p-4">
-<h2>@Model.TenKhoaHocLucMua</h2>
-<p>@Model.SoTien.ToString("N0") đ · @Model.TrangThai</p>
-<p>Hạn thanh toán (UTC+7): @Model.HetHanLuc.AddHours(7).ToString("dd/MM/yyyy HH:mm")</p>
-@if(Model.TrangThai=="DaThanhToan"){<a class="btn btn-success" asp-controller="Home" asp-action="ChiTiet" asp-route-id="@Model.MaKhoaHoc">Vào học</a>}else{<p>Sau khi chuyển tiền, bấm kiểm tra. Quay về trang này chưa có nghĩa là đã thanh toán.</p>
-<div class="d-flex gap-2 flex-wrap">@if(Model.TrangThai=="ChoThanhToan"){<form method="post" asp-action="ThanhToan" asp-route-id="@Model.MaDonHang">
-<button class="btn btn-primary">Mở payOS</button>
-</form>
-<form method="post" asp-action="Huy" asp-route-id="@Model.MaDonHang">
-<button class="btn btn-outline-danger">Hủy đơn</button>
-</form>}<form method="post" asp-action="KiemTra" asp-route-id="@Model.MaDonHang">
-<button class="btn btn-outline-primary">Kiểm tra thanh toán</button>
-</form>
-</div>}</div>
-<h2>Lịch sử giao dịch</h2>@foreach(GiaoDichThanhToan p in ViewBag.Payments){<p>Mã @p.MaLenhThanhToan · @p.TrangThai · @(p.DaXacMinh?"Đã xác minh":"Chưa xác minh")</p>}
+
+    <h3 class="mb-3">Lịch sử giao dịch</h3>
+
+    <div class="table-responsive">
+
+        <table class="table table-hover align-middle">
+
+            <thead>
+                <tr>
+                    <th>Mã giao dịch</th>
+                    <th>Mã lệnh thanh toán</th>
+                    <th>Số tiền</th>
+                    <th>Ngày tạo</th>
+                    <th>Trạng thái</th>
+                    <th>Xác minh</th>
+                </tr>
+            </thead>
+
+            <tbody>
+
+                @if (!giaoDich.Any())
+                {
+                    <tr>
+                        <td colspan="6" class="text-center text-secondary">
+                            Chưa có giao dịch thanh toán.
+                        </td>
+                    </tr>
+                }
+
+                @foreach (var item in giaoDich)
+                {
+                    <tr>
+                        <td>@item.MaGiaoDich</td>
+
+                        <td>@item.MaLenhThanhToan</td>
+
+                        <td>@item.SoTien.ToString("N0") đ</td>
+
+                        <td>
+                            @item.NgayTao.AddHours(7).ToString("dd/MM/yyyy HH:mm")
+                        </td>
+
+                        <td>
+                            @item.TrangThai
+                            @if (laAdmin && item.MaLoi == "ADMIN_NO_LINK")
+                            {
+                                <div class="small text-secondary">@item.ThongBao</div>
+                            }
+                        </td>
+
+                        <td>
+                            @if (item.DaXacMinh)
+                            {
+                                <span class="badge bg-success">
+                                    Đã xác minh
+                                </span>
+                            }
+                            else
+                            {
+                                <span class="badge bg-warning text-dark">
+                                    Chưa xác minh
+                                </span>
+                            }
+                        </td>
+                    </tr>
+                }
+
+            </tbody>
+
+        </table>
+
+    </div>
+</div>

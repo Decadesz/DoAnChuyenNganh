@@ -1,23 +1,66 @@
 @model List<DonHang>
-<h1>Đơn hàng của tôi</h1>
-<table class="table">
-<thead>
-<tr>
-<th>Mã</th>
-<th>Khóa học</th>
-<th>Số tiền</th>
-<th>Trạng thái</th>
-<th>
-</th>
-</tr>
-</thead>
-<tbody>@foreach(var row in Model){<tr>
-<td>@row.MaDonHang</td>
-<td>@row.TenKhoaHocLucMua</td>
-<td>@row.SoTien.ToString("N0") đ</td>
-<td>@row.TrangThai</td>
-<td>
-<a asp-action="ChiTiet" asp-route-id="@row.MaDonHang">Chi tiết</a>
-</td>
-</tr>}</tbody>
-</table>
+@{
+    ViewData["Title"] = "Đơn hàng của tôi";
+    var canDoiSoat = ((List<long>)ViewBag.CanDoiSoat).ToHashSet();
+    var now = (DateTime)ViewBag.LucKiemTra;
+}
+
+<h1 class="mb-4">Đơn hàng của tôi</h1>
+<div class="card p-3">
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+            <thead>
+                <tr>
+                    <th>Mã đơn</th>
+                    <th>Khóa học</th>
+                    <th>Ngày tạo</th>
+                    <th>Số tiền</th>
+                    <th>Trạng thái</th>
+                    <th>Thao tác</th>
+                </tr>
+            </thead>
+            <tbody>
+                @if (Model.Count == 0)
+                {
+                    <tr><td colspan="6" class="text-center">Bạn chưa có đơn hàng nào.</td></tr>
+                }
+                @foreach (var row in Model)
+                {
+                    <tr>
+                        <td>#@row.MaDonHang</td>
+                        <td>@row.TenKhoaHocLucMua</td>
+                        <td>@row.NgayTao.AddHours(7).ToString("dd/MM/yyyy HH:mm")</td>
+                        <td>@row.SoTien.ToString("N0") đ</td>
+                        <td>
+                            @if (row.TrangThai == "DaThanhToan")
+                            {
+                                <span class="badge bg-success">Đã thanh toán</span>
+                            }
+                            else if (row.TrangThai == "DaHuy")
+                            {
+                                <span class="badge bg-danger">Đã hủy</span>
+                            }
+                            else if (row.TrangThai == "ChoThanhToan" && canDoiSoat.Contains(row.MaDonHang))
+                            {
+                                <span class="badge bg-secondary">Quá hạn, cần đối soát</span>
+                            }
+                            else if (row.TrangThai == "HetHan" || (row.TrangThai == "ChoThanhToan" && row.HetHanLuc <= now))
+                            {
+                                <span class="badge bg-secondary">Hết hạn</span>
+                            }
+                            else if (row.TrangThai == "ChoThanhToan")
+                            {
+                                <span class="badge bg-warning text-dark">Chờ thanh toán</span>
+                            }
+                            else
+                            {
+                                @row.TrangThai
+                            }
+                        </td>
+                        <td><a asp-action="ChiTiet" asp-route-id="@row.MaDonHang" class="btn btn-sm btn-outline-primary">Chi tiết</a></td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>
