@@ -1,0 +1,85 @@
+﻿@model BaiTap
+@using CodeLab.Web.Services
+@{
+    ViewData["Title"] = Model.TenBaiTap;
+    bool laAdmin = User.IsInRole("Admin");
+    var mau = (List<TruongHopKiemThu>)ViewBag.Mau;
+    var results = ViewBag.KetQuaMau as List<LanChay>;
+    var ngonNgu = (List<NgonNguLapTrinh>)ViewBag.NgonNgu;
+    var chon = (int?)ViewBag.Chon;
+}
+<a asp-action="Index" asp-route-id="@Model.MaKhoaHoc">Danh sách bài tập</a>
+@if (laAdmin)
+{
+    <a asp-controller="BaiTap" asp-action="Index" class="ms-3">Quản lý bài tập</a>
+    <a asp-controller="BaiTap" asp-action="Test" asp-route-id="@Model.MaBaiTap" class="ms-3">Bộ kiểm thử</a>
+    <div class="alert alert-info mt-3">
+        <strong>Admin · @(Model.HienThi ? "Đang hiển thị" : "Đang ẩn")</strong>
+        <div>Chấm thử dùng test ẩn đang bật và tiêu tốn lượt JDoodle. Kết quả chỉ hiển thị ở lần chạy này.</div>
+    </div>
+}
+<h1 class="mt-3">@Model.TenBaiTap</h1>
+<p class="text-secondary">Giới hạn mỗi test · @Model.GioiHanThoiGianMs ms · @Model.GioiHanBoNhoKB KB · @Model.KieuSoSanh</p>
+<div class="row g-4">
+    <div class="col-lg-5">
+        <section class="card p-4">
+            <h2 class="h5">Đề bài</h2>
+            <p style="white-space:pre-wrap">@Model.DeBai</p>
+            <h3 class="h6">Đầu vào</h3><p>@Model.MoTaDauVao</p>
+            <h3 class="h6">Đầu ra</h3><p>@Model.MoTaDauRa</p>
+            @for (int i = 0; i < mau.Count; i++)
+            {
+                <h3 class="h6 border-top pt-3">Ví dụ @(i + 1)</h3>
+                <div class="row">
+                    <div class="col-6">Đầu vào<pre class="p-2 bg-body-tertiary">@mau[i].DauVao</pre></div>
+                    <div class="col-6">Kết quả đúng<pre class="p-2 bg-body-tertiary">@mau[i].DauRaMongDoi</pre></div>
+                </div>
+            }
+        </section>
+    </div>
+    <div class="col-lg-7">
+        @if (ngonNgu.Count == 0)
+        {
+            <p class="alert alert-warning">Bài chưa có ngôn ngữ đang hoạt động. Hãy kiểm tra cấu hình bài tập.</p>
+        }
+        <form asp-action="Nop" asp-route-id="@Model.MaBaiTap" method="post" class="card p-4 gap-3">
+            <div asp-validation-summary="All" class="text-danger"></div>
+            <label>
+                Ngôn ngữ
+                <select name="maNgonNgu" class="form-select" required>
+                    @foreach (var n in ngonNgu)
+                    {
+                        <option value="@n.MaNgonNgu" selected="@(chon == n.MaNgonNgu)">@n.TenNgonNgu</option>
+                    }
+                </select>
+            </label>
+            <label>Mã nguồn<textarea name="maNguon" class="form-control font-monospace mt-2" spellcheck="false" rows="15" required maxlength="50000">@ViewBag.Code</textarea></label>
+            <small class="text-secondary">Mã nguồn được gửi tới JDoodle để chạy. Không nhập mật khẩu hoặc khóa API. Chạy thử không ghi điểm.</small>
+            <div class="d-flex gap-2">
+                @if (mau.Count > 0)
+                {
+                    <button type="submit" name="thaoTac" value="mau" class="btn btn-outline-secondary">Chạy thử</button>
+                }
+                @if (laAdmin)
+                {
+                    <button type="submit" name="thaoTac" value="chamthu" class="btn btn-primary">Chấm thử</button>
+                }
+                else
+                {
+                    <button type="submit" name="thaoTac" value="nop" class="btn btn-primary">Nộp bài</button>
+                }
+            </div>
+        </form>
+        @if (results != null)
+        {
+            <div class="card p-4 mt-3">
+                <h2 class="h5">Kết quả chạy thử</h2>
+                @for (int i = 0; i < results.Count; i++)
+                {
+                    <strong>Ví dụ @(i + 1) · @results[i].TrangThai</strong>
+                    <pre class="p-2 bg-body-tertiary">@results[i].Output</pre>
+                }
+            </div>
+        }
+    </div>
+</div>

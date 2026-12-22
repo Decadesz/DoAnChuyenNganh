@@ -1,0 +1,34 @@
+﻿@model List<BaiTap>
+@{
+    ViewData["Title"] = "Quản lý bài tập";
+    var chuong = (Dictionary<int, string>)ViewBag.Chuong;
+}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h1>Quản lý bài tập</h1>
+    <a asp-action="Sua" class="btn btn-primary">Thêm bài tập</a>
+</div>
+<div class="card p-3 table-responsive">
+    <table class="table align-middle mb-0">
+        <thead><tr><th>Khóa học và chương</th><th>Thứ tự</th><th>Bài tập</th><th>Trạng thái</th><th>Thao tác</th></tr></thead>
+        <tbody>
+            @if (Model.Count == 0)
+            {
+                <tr><td colspan="5">Chưa có bài tập. Hãy tạo bài và thêm bộ kiểm thử.</td></tr>
+            }
+            @foreach (var b in Model)
+            {
+                <tr>
+                    <td>@chuong[b.MaChuong]</td>
+                    <td>@b.ThuTu</td>
+                    <td>@b.TenBaiTap</td>
+                    <td><span class="badge @(b.HienThi ? "bg-success" : "bg-secondary")">@(b.HienThi ? "Đang hiện" : "Đang ẩn")</span></td>
+                    <td>
+                        <a asp-controller="LuyenTap" asp-action="Lam" asp-route-id="@b.MaBaiTap" class="btn btn-sm btn-primary">Làm thử</a>
+                        <a asp-action="Sua" asp-route-id="@b.MaBaiTap" class="btn btn-sm btn-outline-primary">Sửa</a>
+                        <a asp-action="Test" asp-route-id="@b.MaBaiTap" class="btn btn-sm btn-outline-secondary">Bộ kiểm thử</a>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>

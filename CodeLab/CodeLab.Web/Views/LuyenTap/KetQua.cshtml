@@ -1,0 +1,79 @@
+﻿@model BaiNop
+@using CodeLab.Web.Controllers
+@{
+    bool chamThu = User.IsInRole("Admin") && ViewBag.ChamThu == true;
+    var chiTiet = chamThu ? ViewBag.ChiTietThu as List<KetQuaKiemThu> : null;
+    decimal toiDa = chamThu ? (decimal)ViewBag.ToiDa : 100m;
+    ViewData["Title"] = chamThu ? "Kết quả chấm thử" : "Kết quả chấm bài";
+    var ds = (List<DongCham>)ViewBag.Test;
+}
+@if (chamThu)
+{
+    <h1>Kết quả chấm thử · @ViewBag.TenBaiTap</h1>
+    <p class="text-info">Chỉ Admin xem được kết quả này. Lần chạy không ghi vào lịch sử học viên.</p>
+    @if (toiDa != 100)
+    {
+        <p class="alert alert-warning">Bộ test đang có @toiDa.ToString("0.##") điểm. Cần đúng 100 điểm trước khi công bố.</p>
+    }
+}
+else
+{
+    <h1>Kết quả bài nộp #@Model.MaBaiNop</h1>
+}
+<div class="card p-4 my-4">
+    <h2 class="h4">@(Model.Diem.HasValue ? Model.Diem.Value.ToString("0.##") + " / " + toiDa.ToString("0.##") + " điểm" : "Chưa có điểm")</h2>
+    <p>@Model.TrangThai · Đạt @Model.SoTestDat / @Model.TongTestCham test · @Model.NgayNop.AddHours(7).ToString("dd/MM/yyyy HH:mm")</p>
+    @if (Model.ThongBaoLoi != null)
+    {
+        <p class="text-warning">@Model.ThongBaoLoi</p>
+    }
+    <div class="table-responsive">
+        <table class="table align-middle">
+            <thead><tr><th>Test</th><th>Kết quả</th><th>Điểm</th><th>Thời gian (ms)</th><th>Bộ nhớ (KB)</th></tr></thead>
+            <tbody>
+                @for (int i = 0; i < ds.Count; i++)
+                {
+                    var t = ds[i];
+                    <tr>
+                        <td>@(i + 1)</td>
+                        <td><span class="badge @(t.TrangThai == "Passed" ? "bg-success" : "bg-secondary")">@t.TrangThai</span></td>
+                        <td>@(t.Diem?.ToString("0.##") ?? "—") / @t.ToiDa.ToString("0.##")</td>
+                        <td>@(t.Ms?.ToString("0.###") ?? "—")</td>
+                        <td>@(t.KB?.ToString("0.###") ?? "—")</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+    @if (chiTiet != null)
+    {
+        <h2 class="h5">Đối chiếu test ẩn</h2>
+        @for (int i = 0; i < chiTiet.Count; i++)
+        {
+            var test = chiTiet[i];
+            <details class="border rounded p-3 mb-2">
+                <summary>Test @(i + 1) · Thứ tự @test.ThuTuLucCham · @test.TrangThai</summary>
+                <div class="row mt-3">
+                    <div class="col-md-4">Đầu vào<pre class="p-2 bg-body-tertiary">@test.DauVaoLucCham</pre></div>
+                    <div class="col-md-4">Đáp án<pre class="p-2 bg-body-tertiary">@test.DauRaMongDoiLucCham</pre></div>
+                    <div class="col-md-4">Đầu ra thực tế<pre class="p-2 bg-body-tertiary">@(test.DauRaThucTe ?? test.ThongBaoLoi ?? "Chưa có kết quả")</pre></div>
+                </div>
+            </details>
+        }
+    }
+    <details><summary>@(chamThu ? "Xem mã chấm thử" : "Xem mã đã nộp")</summary><pre class="p-3">@Model.MaNguon</pre></details>
+</div>
+@if (chamThu)
+{
+    <form asp-action="SuaMaThu" asp-route-id="@Model.MaBaiTap" method="post" class="d-inline">
+        <input type="hidden" name="maNgonNgu" value="@Model.MaNgonNgu" />
+        <textarea name="maNguon" hidden>@Model.MaNguon</textarea>
+        <button type="submit" class="btn btn-primary">Sửa mã và thử lại</button>
+    </form>
+    <a asp-controller="BaiTap" asp-action="Test" asp-route-id="@Model.MaBaiTap" class="btn btn-outline-primary">Sửa bộ kiểm thử</a>
+}
+else
+{
+    <a asp-action="Lam" asp-route-id="@Model.MaBaiTap" class="btn btn-primary">Làm lại</a>
+}
+<a asp-action="Index" asp-route-id="@Model.MaKhoaHoc" class="btn btn-outline-secondary">Danh sách bài tập</a>

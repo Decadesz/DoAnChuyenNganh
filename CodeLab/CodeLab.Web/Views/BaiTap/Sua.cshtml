@@ -1,0 +1,63 @@
+﻿@model BaiTap
+@{
+    ViewData["Title"] = Model.MaBaiTap == 0 ? "Thêm bài tập" : "Sửa bài tập";
+    var chuong = (Dictionary<int, string>)ViewBag.Chuong;
+    var chon = (int[])ViewBag.Chon;
+}
+<h1>@ViewData["Title"]</h1>
+<form asp-action="Sua" method="post" class="card p-4 gap-3">
+    <div asp-validation-summary="All" class="text-danger"></div>
+    <input asp-for="MaBaiTap" type="hidden" />
+    @if (Model.MaBaiTap != 0)
+    {
+        <input type="hidden" name="RowVersion" value="@Convert.ToBase64String(Model.RowVersion)" />
+    }
+    <label>
+        Khóa học và chương
+        <select asp-for="MaChuong" class="form-select" required>
+            @foreach (var item in chuong.Where(x => Model.MaBaiTap == 0 || x.Key == Model.MaChuong))
+            {
+                <option value="@item.Key">@item.Value</option>
+            }
+        </select>
+    </label>
+    <label>Tên bài tập<input asp-for="TenBaiTap" maxlength="150" required class="form-control" /></label>
+    <label>Đề bài<textarea asp-for="DeBai" rows="5" required class="form-control"></textarea></label>
+    <div class="row">
+        <label class="col-md-6">Mô tả đầu vào<textarea asp-for="MoTaDauVao" maxlength="2000" class="form-control"></textarea></label>
+        <label class="col-md-6">Mô tả đầu ra<textarea asp-for="MoTaDauRa" maxlength="2000" class="form-control"></textarea></label>
+    </div>
+    <fieldset>
+        <legend class="fs-6">Ngôn ngữ được phép nộp</legend>
+        @foreach (var n in (List<NgonNguLapTrinh>)ViewBag.NgonNgu)
+        {
+            <label class="me-3"><input type="checkbox" name="ngonNgu" value="@n.MaNgonNgu" checked="@chon.Contains(n.MaNgonNgu)" /> @n.TenNgonNgu</label>
+        }
+    </fieldset>
+    <div class="row g-3">
+        <label class="col-md-3">Thứ tự trong chương<input asp-for="ThuTu" min="1" class="form-control" required /></label>
+        <label class="col-md-3">Thời gian (ms)<input asp-for="GioiHanThoiGianMs" min="100" max="60000" class="form-control" required /></label>
+        <label class="col-md-3">Bộ nhớ (KB)<input asp-for="GioiHanBoNhoKB" min="1024" max="1048576" class="form-control" required /></label>
+        <label class="col-md-3">
+            So sánh đầu ra
+            <select asp-for="KieuSoSanh" class="form-select">
+                <option value="TrimEnd">Bỏ khoảng trắng cuối</option>
+                <option value="Exact">Khớp chính xác</option>
+                <option value="Tokens">So sánh từng từ</option>
+            </select>
+        </label>
+    </div>
+    <label><input asp-for="BatBuoc" /> Bắt buộc hoàn thành</label>
+    @if (Model.MaBaiTap != 0)
+    {
+        <label><input asp-for="HienThi" /> Hiển thị cho học viên khi đủ 100 điểm test chấm</label>
+    }
+    else
+    {
+        <p class="text-secondary">Bài mới sẽ được lưu ở trạng thái ẩn để bạn thêm bộ kiểm thử.</p>
+    }
+    <div>
+        <button class="btn btn-primary" type="submit">Lưu và xem bộ kiểm thử</button>
+        <a asp-action="Index" class="btn btn-outline-secondary">Quay lại</a>
+    </div>
+</form>

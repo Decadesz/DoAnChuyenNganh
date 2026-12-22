@@ -31,7 +31,8 @@ public class HomeController : Controller
         var userId = User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value;
         bool coQuyen = userId != null && await db.QuyenHoc.AnyAsync(x => x.MaHocVien == userId && x.MaKhoaHoc == id);
         ViewBag.CoQuyen = coQuyen;
-        var course = await db.KhoaHoc.AsNoTracking().FirstOrDefaultAsync(x => x.MaKhoaHoc == id && (x.HienThi || coQuyen));
+        bool laAdmin = User.IsInRole("Admin");
+        var course = await db.KhoaHoc.AsNoTracking().FirstOrDefaultAsync(x => x.MaKhoaHoc == id && (x.HienThi || coQuyen || laAdmin));
         if (course == null) return NotFound();
         ViewBag.Chuong = await db.ChuongHoc.AsNoTracking().Where(x => x.MaKhoaHoc == id)
             .OrderBy(x => x.ThuTu).ToListAsync();

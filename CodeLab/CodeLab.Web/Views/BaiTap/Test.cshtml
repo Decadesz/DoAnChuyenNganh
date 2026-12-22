@@ -1,0 +1,167 @@
+﻿@model BaiTap
+@{
+    ViewData["Title"] = "Bộ kiểm thử";
+    // Bộ mã hóa mặc định của System.Text.Json escape các ký tự HTML trong dữ liệu test.
+    string data = System.Text.Json.JsonSerializer.Serialize((object)ViewBag.DanhSach);
+}
+<style>
+    #boTest .bt-row { display:grid; grid-template-columns:5rem 8.5rem 1fr 1fr 6rem 6rem; gap:12px; align-items:start; }
+    #boTest .bt-row label { display:block; min-width:0; font-size:.85rem; }
+    #boTest .bt-row :is(input,select,textarea) { margin-top:6px; font-size:.92rem; }
+    #boTest textarea { resize:vertical; min-height:4.7rem; white-space:pre; }
+    #boTest .bt-row[data-off="true"] { border-style:dashed; background:var(--bs-tertiary-bg); }
+    #boTest .bt-row[data-off="true"] label { color:var(--bs-secondary-color); }
+    #boTest .bt-actions { z-index:5; bottom:0; background:var(--bs-body-bg); }
+    #boTest .bt-actions button { white-space:nowrap; }
+    #boTest .bt-row:focus-within { border-color:var(--bs-primary); }
+    @@media(max-width:1000px) {
+        #boTest .bt-row { grid-template-columns:1fr 1fr; }
+    }
+</style>
+<div class="d-flex align-items-center justify-content-between flex-wrap gap-2 mb-3">
+    <a asp-action="Index" class="text-decoration-none">← Danh sách bài tập</a>
+    <a asp-action="Sua" asp-route-id="@Model.MaBaiTap" class="btn btn-sm btn-outline-secondary">Sửa đề bài</a>
+</div>
+<h1 class="h3">Bộ kiểm thử · @Model.TenBaiTap</h1>
+<p class="mb-4">
+    <span class="badge @(Model.HienThi ? "bg-success" : "bg-secondary") me-2">@(Model.HienThi ? "Đang hiển thị" : "Đang ẩn")</span>
+    Sửa trực tiếp trong các ô rồi lưu một lần. Test mẫu công khai và không tính điểm.
+</p>
+<form asp-action="LuuTest" asp-route-id="@Model.MaBaiTap" method="post" id="boTest" data-live="@(Model.HienThi ? "1" : "0")">
+    <input type="hidden" name="phienBan" value="@ViewBag.PhienBan" />
+    <div asp-validation-summary="All" class="text-danger"></div>
+    <noscript>Hãy bật JavaScript để chỉnh sửa bộ kiểm thử.</noscript>
+    <div id="rows" class="d-grid gap-3"></div>
+    <div class="d-flex flex-wrap gap-2 my-3">
+        <button type="button" id="addSample" class="btn btn-outline-primary">+ Test mẫu</button>
+        <button type="button" id="addHidden" class="btn btn-outline-primary">+ Test chấm ẩn</button>
+        <a asp-action="Test" asp-route-id="@Model.MaBaiTap" class="btn btn-link ms-auto">Tải lại</a>
+    </div>
+    <small class="text-secondary">Chọn “Tắt” để ngừng dùng một test đã lưu. Test đã tắt vẫn giữ thứ tự và lịch sử.</small>
+    <div class="bt-actions position-sticky d-flex flex-wrap align-items-center justify-content-between gap-3 border-top py-3 mt-4">
+        <div aria-live="polite">
+            <strong id="total"></strong>
+            <div id="hint" class="small"></div>
+        </div>
+        <div class="d-flex gap-2 flex-wrap">
+            <button type="submit" name="thaoTac" value="luu" class="btn @(Model.HienThi ? "btn-primary" : "btn-outline-primary")" id="save" disabled>@(Model.HienThi ? "Lưu thay đổi" : "Lưu bản ẩn")</button>
+            @if (!Model.HienThi)
+            {
+                <button type="submit" name="thaoTac" value="congbo" id="publish" class="btn btn-primary" disabled>Lưu và hiển thị</button>
+            }
+        </div>
+    </div>
+</form>
+<template id="testRow">
+    <div class="bt-row card p-3">
+        <input type="hidden" data-key="MaTest" />
+        <label>Thứ tự<input data-key="ThuTu" type="number" min="1" max="2147483647" required class="form-control" /></label>
+        <label>
+            Loại test
+            <select data-key="Mau" class="form-select">
+                <option value="true">Mẫu</option>
+                <option value="false">Chấm ẩn</option>
+            </select>
+        </label>
+        <label>Đầu vào<textarea data-key="DauVao" rows="2" class="form-control font-monospace" spellcheck="false"></textarea></label>
+        <label>Đầu ra mong đợi<textarea data-key="DauRa" rows="2" class="form-control font-monospace" spellcheck="false"></textarea></label>
+        <label>Điểm<input data-key="Diem" type="text" inputmode="decimal" class="form-control" required /></label>
+        <div>
+            <label>
+                Trạng thái
+                <select data-key="Dung" class="form-select">
+                    <option value="true">Dùng</option>
+                    <option value="false">Tắt</option>
+                </select>
+            </label>
+            <button type="button" class="btn btn-sm btn-link text-danger p-0 mt-2">Bỏ dòng</button>
+        </div>
+    </div>
+</template>
+@section Scripts {
+    <script>
+        (() => {
+            const initial = @Html.Raw(data);
+            const form = document.getElementById('boTest');
+            const rows = document.getElementById('rows');
+            const live = form.dataset.live === '1';
+            const save = document.getElementById('save');
+            const publish = document.getElementById('publish');
+            const field = (row, key) => row.querySelector('[data-key="' + key + '"]');
+            let dirty = false;
+
+            function refresh() {
+                const numbers = new Set();
+                let cents = 0, count = 0, error = '';
+                Array.from(rows.children).forEach((row, i) => {
+                    row.querySelectorAll('[data-key]').forEach(input => input.name = 'ds[' + i + '].' + input.dataset.key);
+                    const order = Number(field(row,'ThuTu').value);
+                    if (!Number.isInteger(order) || order < 1 || order > 2147483647 || numbers.has(order))
+                        error = 'Thứ tự phải là số nguyên dương và không trùng nhau.';
+                    numbers.add(order);
+                    const sample = field(row,'Mau').value === 'true';
+                    const active = field(row,'Dung').value === 'true';
+                    row.dataset.off = String(!active);
+                    const point = field(row,'Diem');
+                    if (sample && !point.readOnly) {
+                        point.dataset.previous = point.value;
+                        point.value = '0';
+                    } else if (!sample && point.readOnly) {
+                        point.value = point.dataset.previous || '';
+                    }
+                    point.readOnly = sample;
+                    if (!sample) {
+                        const raw = point.value.trim().replace(',', '.');
+                        const amount = Math.round(Number(raw) * 100);
+                        if (!/^\d+([.]\d{1,2})?$/.test(raw) || amount < 1 || amount > 10000)
+                            error = 'Mỗi test chấm cần từ 0,01 đến 100 điểm.';
+                        else if (active) { cents += amount; count++; }
+                    }
+                });
+                if (!rows.children.length) error = 'Thêm ít nhất một test.';
+                const ready = cents === 10000 && !error;
+                const format = n => (n / 100).toLocaleString('vi-VN');
+                const total = document.getElementById('total');
+                total.textContent = format(cents) + ' / 100 điểm · ' + count + ' test chấm';
+                total.className = ready ? 'text-success' : 'text-warning';
+                document.getElementById('hint').textContent = error || (ready ? (dirty ? 'Có thay đổi chưa lưu.' : 'Đã đủ điểm.')
+                    : (cents < 10000 ? 'Thiếu ' : 'Thừa ') + format(Math.abs(10000 - cents)) + ' điểm để hiển thị.');
+                save.disabled = !!error || (live && !ready);
+                if (publish) publish.disabled = !ready;
+            }
+
+            function render(t) {
+                const row = document.getElementById('testRow').content.firstElementChild.cloneNode(true);
+                row.querySelectorAll('[data-key]').forEach(input => input.value = String(t[input.dataset.key] ?? ''));
+                const remove = row.querySelector('button');
+                if (t.MaTest) remove.remove();
+                else remove.addEventListener('click', () => { row.remove(); dirty = true; refresh(); });
+                rows.append(row);
+                return row;
+            }
+
+            function add(sample) {
+                let order = 0;
+                for (const row of rows.children) order = Math.max(order, Number(field(row,'ThuTu').value) || 0);
+                const row = render({MaTest:0, ThuTu:order+1, Mau:sample, Dung:true, Diem:sample ? '0' : ''});
+                dirty = true;
+                refresh();
+                field(row,'DauVao').focus();
+            }
+            initial.forEach(render);
+            refresh();
+            document.getElementById('addSample').onclick = () => add(true);
+            document.getElementById('addHidden').onclick = () => add(false);
+            rows.addEventListener('input', () => { dirty = true; refresh(); });
+            rows.addEventListener('change', () => { dirty = true; refresh(); });
+            form.addEventListener('submit', event => {
+                refresh();
+                if ((event.submitter || save).disabled) event.preventDefault();
+                else dirty = false;
+            });
+            window.addEventListener('beforeunload', event => {
+                if (dirty) { event.preventDefault(); event.returnValue = ''; }
+            });
+        })();
+    </script>
+}
