@@ -1,4 +1,4 @@
-<!doctype html>
+﻿<!doctype html>
 <html lang="vi" data-bs-theme="dark">
 <head>
     <meta charset="utf-8" />
@@ -6,6 +6,7 @@
     <title>@(ViewData["Title"] ?? "Khóa học lập trình") · CodeLab</title>
     <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/baocao.css" asp-append-version="true" />
 </head>
 <body>
     <header class="site-header">
@@ -22,6 +23,7 @@
                     <a asp-controller="QuanTri" asp-action="TaiKhoan">Học viên</a>
                     <a asp-controller="QuanTri" asp-action="DonHang">Đơn hàng</a>
                     <a asp-controller="BaiTap" asp-action="Index">Bài tập</a>
+                    <a asp-controller="ThongKe" asp-action="Index">Thống kê</a>
                 }
             </div>
             <div class="nav-account">
@@ -29,6 +31,8 @@
                 {
                     @if (User.IsInRole("HocVien"))
                     {
+                        <a asp-controller="TienDo" asp-action="Index">Tiến độ</a>
+                        <a asp-controller="TienDo" asp-action="LichSu">Lịch sử làm bài</a>
                         <a asp-controller="DonHang" asp-action="Index">Đơn hàng của tôi</a>
                     }
                     <span class="account-name" title="@User.Identity.Name">@User.Identity.Name</span>

@@ -200,6 +200,8 @@ public class LuyenTapController(CodeLabContext db, JDoodleService runner) : Cont
     {
         var nop = await db.BaiNop.AsNoTracking().SingleOrDefaultAsync(x => x.MaBaiNop == id && x.MaHocVien == U);
         if (nop == null) return NotFound();
+        // Bài đã ẩn vẫn xem được kết quả cũ của chính mình, không hiện nút Làm lại.
+        ViewBag.ChoLamLai = await DuocLam().AnyAsync(b => b.MaBaiTap == nop.MaBaiTap);
         // Chỉ lấy thông tin được công khai. Không trả input, đáp án hay stdout của test ẩn.
         ViewBag.Test = await db.KetQuaKiemThu.Where(x => x.MaBaiNop == id).OrderBy(x => x.ThuTuLucCham)
             .Select(x => new DongCham(x.TrangThai, x.DiemDat, x.DiemToiDaLucCham, x.ThoiGianMs, x.BoNhoKB)).ToListAsync();

@@ -1,0 +1,74 @@
+﻿@model List<TienDoKhoa>
+@using System.Globalization
+@{
+    ViewData["Title"] = "Tiến độ học tập";
+}
+<div class="d-flex flex-wrap align-items-center justify-content-between gap-3 mb-4">
+    <h1 class="mb-0">Tiến độ học tập</h1>
+    <a asp-action="LichSu" class="btn btn-outline-primary">Lịch sử làm bài</a>
+</div>
+@if (Model.Count == 0)
+{
+    <div class="card p-4">
+        <p>Bạn chưa đăng ký khóa học nào.</p>
+        <div><a asp-controller="Home" asp-action="Index" class="btn btn-primary">Tìm khóa học</a></div>
+    </div>
+}
+else
+{
+    <p class="text-secondary">Bạn đã hoàn thành @Model.Count(x => x.PhanTram == 100) trong @Model.Count khóa học. Mỗi chương được tính khi bạn hoàn thành các bài giảng và giải đúng các bài tập bắt buộc.</p>
+}
+@foreach (var k in Model)
+{
+    var next = k.TiepTheo;
+    <section id="khoa-@k.Id" class="card p-3 p-md-4 mb-4 cl-report">
+        <div class="d-flex justify-content-between gap-3 align-items-start">
+            <div>
+                <h2><a asp-controller="Home" asp-action="ChiTiet" asp-route-id="@k.Id">@k.Ten</a></h2>
+                <span class="text-secondary">@(k.PhanTram == null ? "Chưa có chương" : $"{k.DaXong}/{k.Chuong.Count} chương hoàn thành")</span>
+            </div>
+            <strong class="cl-score">@(k.PhanTram.HasValue ? k.PhanTram.Value.ToString("0.##") + "%" : "—")</strong>
+        </div>
+        @if (k.PhanTram.HasValue)
+        {
+            <progress class="cl-progress my-3" value="@k.PhanTram.Value.ToString(CultureInfo.InvariantCulture)" max="100" aria-label="Tiến độ khóa học"></progress>
+        }
+        <div class="d-flex gap-2 flex-wrap my-2">
+            @if (next != null)
+            {
+                <a asp-controller="@(next.LaBaiTap ? "LuyenTap" : "HocTap")" asp-action="@(next.LaBaiTap ? "Lam" : "BaiGiang")" asp-route-id="@next.Id" class="btn btn-primary">Học tiếp · @next.Ten</a>
+            }
+            <a asp-controller="LuyenTap" asp-action="Index" asp-route-id="@k.Id" class="btn btn-outline-primary">Bài tập</a>
+            <a asp-action="LichSu" asp-route-khoa="@k.Id" class="btn btn-outline-secondary">Lịch sử khóa này</a>
+        </div>
+        @foreach (var c in k.Chuong)
+        {
+            <details class="border-top mt-2 pt-3">
+                <summary>
+                    <strong>@c.Ten</strong>
+                    <span class="ms-2 @(c.DaXong ? "cl-ok" : "text-secondary")">@(c.DaXong ? "Đã hoàn thành" : c.Muc.Count == 0 ? "Chưa có nội dung" : $"Còn {c.ConLai} mục bắt buộc")</span>
+                </summary>
+                @if (c.Muc.Any(m => !m.HienThi && m.BatBuoc && !m.DaXong))
+                {
+                    <p class="mt-3 text-warning">Có nội dung bắt buộc đang ẩn. Hãy liên hệ quản trị viên để được mở lại.</p>
+                }
+                @foreach (var m in c.Muc.Where(x => x.HienThi))
+                {
+                    <div class="d-flex gap-2 justify-content-between flex-wrap my-3">
+                        <div>
+                            <small class="text-secondary">@(m.LaBaiTap ? "Bài tập" : "Bài giảng") · @(m.BatBuoc ? "Bắt buộc" : "Tự chọn")</small><br />
+                            <a asp-controller="@(m.LaBaiTap ? "LuyenTap" : "HocTap")" asp-action="@(m.LaBaiTap ? "Lam" : "BaiGiang")" asp-route-id="@m.Id">@m.Ten</a>
+                        </div>
+                        <span class="@(m.DaXong ? "cl-ok" : "text-secondary")">
+                            @(m.DaXong ? "Đã hoàn thành" : "Chưa hoàn thành")
+                            @if (m.Diem.HasValue)
+                            {
+                                <small> · Cao nhất @m.Diem.Value.ToString("0.##")/100</small>
+                            }
+                        </span>
+                    </div>
+                }
+            </details>
+        }
+    </section>
+}

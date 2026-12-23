@@ -1,0 +1,14 @@
+﻿.cl-report {font-variant-numeric: tabular-nums;}
+.cl-report .cl-score {font-size:clamp(1.35rem,2vw,1.95rem);line-height:1.3;color:var(--mint,#82ebc6);overflow-wrap:anywhere}
+.cl-report .cl-ok {color:var(--mint,#82ebc6)}
+.cl-report .cl-progress {display:block;appearance:none;width:100%;height:.56rem;border:none;border-radius:1rem;overflow:hidden;background:var(--bs-border-color);accent-color:var(--accent)}
+.cl-report .cl-progress::-webkit-progress-bar {background:var(--bs-border-color)}
+.cl-report .cl-progress::-webkit-progress-value {background:var(--accent);border-radius:1rem}
+.cl-report .cl-progress::-moz-progress-bar {background:var(--accent);border-radius:1rem}
+.cl-report .cl-bar-cell {display:flex;gap:1rem;justify-content:flex-end;align-items:center;white-space:nowrap}
+.cl-report .cl-bar-cell progress {flex:1;min-width:6rem}
+.cl-report .cl-bar-cell span {min-width:9rem}
+.cl-report summary {cursor:pointer}
+.cl-report summary:hover {color:var(--accent)}
+.cl-report table th {white-space:nowrap}
+@media (max-width: 650px) {.cl-report .cl-bar-cell {display:grid;gap:.35rem}.cl-report .cl-bar-cell progress {order:2}}

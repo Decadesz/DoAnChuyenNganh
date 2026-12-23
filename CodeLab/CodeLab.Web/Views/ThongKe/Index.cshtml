@@ -1,0 +1,110 @@
+﻿@model ThongKeVm
+@using System.Globalization
+@{
+    ViewData["Title"] = "Thống kê";
+    var vn = CultureInfo.GetCultureInfo("vi-VN");
+    string Tien(decimal value) => value.ToString("N0", vn) + " đ";
+    var ky = Model.Thang == 0 ? $"Năm {Model.Nam}" : $"Tháng {Model.Thang:00}/{Model.Nam}";
+    var max = Model.TheoThang.Max(x => x.Thu);
+}
+<div class="d-flex flex-wrap gap-3 justify-content-between align-items-end mb-4">
+    <div><h1 class="mb-1">Thống kê</h1><span class="text-secondary">@ky · Giờ Việt Nam</span></div>
+    <form asp-action="Index" method="get" class="d-flex flex-wrap align-items-end gap-2">
+        <label>Tháng
+            <select name="thang" class="form-select">
+                <option value="0">Cả năm</option>
+                @for (int i = 1; i <= 12; i++)
+                {
+                    <option value="@i" selected="@(Model.Thang == i)">Tháng @i</option>
+                }
+            </select>
+        </label>
+        <label>Năm<input class="form-control" type="number" name="nam" min="2" max="9998" value="@Model.Nam" required /></label>
+        <button class="btn btn-primary" type="submit">Xem thống kê</button>
+    </form>
+</div>
+<div class="row g-3 mb-4 cl-report">
+    <div class="col-md-6 col-xl-4"><div class="card p-4 h-100">
+        <span class="text-secondary">Doanh thu trong kỳ</span>
+        <strong class="cl-score my-2">@Tien(Model.DoanhThu)</strong>
+        <span>@Model.SoDon đơn có thu tiền</span>
+    </div></div>
+    <div class="col-md-6 col-xl-4"><div class="card p-4 h-100">
+        <span class="text-secondary">Người mua trong kỳ</span>
+        <strong class="cl-score my-2">@Model.NguoiMua</strong>
+        <span>@Model.MienPhi lượt đăng ký miễn phí</span>
+    </div></div>
+    <div class="col-md-12 col-xl-4"><div class="card p-4 h-100">
+        <span class="text-secondary">Tổng tài khoản học viên hiện tại</span>
+        <strong class="cl-score my-2">@Model.TongHocVien</strong>
+        <span>@Model.Moi tạo trong kỳ · @Model.BiKhoa đang bị khóa</span>
+    </div></div>
+</div>
+<section class="card p-3 p-md-4 mb-4 cl-report">
+    <h2>Doanh thu và học viên mới</h2>
+    <p class="text-secondary">Tính theo ngày thanh toán thành công và ngày tạo tài khoản. Mỗi người mua chỉ được tính một lần trong kỳ.</p>
+    @if (max == 0)
+    {
+        <p class="mb-2">Kỳ này chưa có đơn thu tiền.</p>
+    }
+    <div class="table-responsive">
+        <table class="table align-middle mb-0">
+            <thead><tr><th>Tháng</th><th class="text-end">Doanh thu</th><th class="text-end">Đơn thu tiền</th><th class="text-end">Lượt miễn phí</th><th class="text-end">Học viên mới</th></tr></thead>
+            <tbody>
+            @foreach (var d in Model.TheoThang)
+            {
+                <tr>
+                    <td>@if (Model.Thang == 0)
+                        {
+                            <a asp-action="Index" asp-route-nam="@Model.Nam" asp-route-thang="@d.Thang">Tháng @d.Thang</a>
+                        }
+                        else
+                        {
+                            <span>Tháng @d.Thang</span>
+                        }
+                    </td>
+                    <td class="text-end">
+                        <div class="cl-bar-cell">
+                            @if (Model.Thang == 0 && max > 0)
+                            {
+                                <progress class="cl-progress" aria-label="Doanh thu tháng @d.Thang so với tháng cao nhất" value="@d.Thu.ToString(CultureInfo.InvariantCulture)" max="@max.ToString(CultureInfo.InvariantCulture)"></progress>
+                            }
+                            <span>@Tien(d.Thu)</span>
+                        </div>
+                    </td>
+                    <td class="text-end">@d.Don</td><td class="text-end">@d.MienPhi</td><td class="text-end">@d.Moi</td>
+                </tr>
+            }
+            </tbody>
+        </table>
+    </div>
+    @if (Model.Thang != 0)
+    {
+        <div class="mt-3"><a asp-action="Index" asp-route-nam="@Model.Nam">Xem cả năm @Model.Nam</a></div>
+    }
+</section>
+<section class="card p-3 p-md-4 cl-report">
+    <div class="d-flex gap-2 flex-wrap justify-content-between align-items-center mb-3">
+        <h2 class="mb-0">Theo khóa học</h2>
+        <a asp-controller="QuanTri" asp-action="DonHang">Tra cứu đơn hàng</a>
+    </div>
+    <p class="text-secondary">Chỉ liệt kê khóa có đơn đã thanh toán. Một học viên mua nhiều khóa sẽ được tính ở từng khóa tương ứng.</p>
+    <div class="table-responsive">
+        <table class="table align-middle mb-0">
+            <thead><tr><th>Khóa học</th><th class="text-end">Người mua</th><th class="text-end">Đơn thu tiền</th><th class="text-end">Lượt miễn phí</th><th class="text-end">Doanh thu</th></tr></thead>
+            <tbody>
+            @if (Model.TheoKhoa.Count == 0)
+            {
+                <tr><td colspan="5" class="text-center py-4">Chưa có dữ liệu trong kỳ đã chọn.</td></tr>
+            }
+            @foreach (var k in Model.TheoKhoa)
+            {
+                <tr>
+                    <td>@k.Ten</td><td class="text-end">@k.NguoiMua</td><td class="text-end">@k.Don</td>
+                    <td class="text-end">@k.MienPhi</td><td class="text-end cl-ok text-nowrap">@Tien(k.Thu)</td>
+                </tr>
+            }
+            </tbody>
+        </table>
+    </div>
+</section>

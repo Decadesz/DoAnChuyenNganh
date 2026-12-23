@@ -1,4 +1,4 @@
-@model KhoaHoc
+﻿@model KhoaHoc
 @{
     var chuong = (List<ChuongHoc>)ViewBag.Chuong;
     var bai = (List<LessonOutline>)ViewBag.Bai;
@@ -34,6 +34,7 @@ else if (ViewBag.CoQuyen == true)
     @if (User.IsInRole("HocVien"))
     {
         <a asp-controller="LuyenTap" asp-action="Index" asp-route-id="@Model.MaKhoaHoc" class="btn btn-primary mb-3">Làm bài tập</a>
+        <a asp-controller="TienDo" asp-action="Index" asp-fragment="@("khoa-" + Model.MaKhoaHoc)" class="btn btn-outline-primary mb-3">Xem tiến độ</a>
     }
 }
 else if (Model.HienThi && Model.MoBan)

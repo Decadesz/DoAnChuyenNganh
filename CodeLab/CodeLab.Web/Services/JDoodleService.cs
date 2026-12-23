@@ -1,5 +1,6 @@
 ﻿using System.Globalization;
 using System.Text.Json;
+using System.Text.RegularExpressions;
 using CodeLab.Web.Models;
 
 namespace CodeLab.Web.Services;
@@ -18,6 +19,23 @@ public class JDoodleService(HttpClient http, IConfiguration config)
             && number >= 0 && number < 100000000000m)
             return number;
         return null;
+    }
+
+    // JDoodle có thể ghép log build .NET vào đầu stdout của C#.
+    // Chỉ bỏ đúng một khối build thành công. Giữ nguyên mọi dòng sau thời gian build.
+    private static readonly Regex DauBuildCSharp = new(
+        @"\A(?:[ \t]*(?:/home/Program\.cs\([0-9]+,[0-9]+\): warning CS[0-9]+:[^\r\n]*|Build succeeded\.)?[ \t]*\r?\n)*" +
+        @"[ \t]*[0-9]+ Warning\(s\)[ \t]*\r?\n[ \t]*0 Error\(s\)[ \t]*\r?\n" +
+        @"(?:[ \t]*\r?\n)*[ \t]*Time Elapsed [0-9]+:[0-9]{2}:[0-9]{2}(?:[.,][0-9]+)?[ \t]*\r?\n",
+        RegexOptions.NonBacktracking | RegexOptions.CultureInvariant);
+
+    internal static string TachDauRa(string ngonNgu, string output)
+    {
+        if (!string.Equals(ngonNgu, "csharp", StringComparison.OrdinalIgnoreCase))
+            return output;
+
+        var log = DauBuildCSharp.Match(output);
+        return log.Success ? output[log.Length..] : output;
     }
 
     public static bool Khop(string a, string b, string kieu)
@@ -60,6 +78,7 @@ public class JDoodleService(HttpClient http, IConfiguration config)
             var kb = So(data, "memory");
             if (ms == null || kb == null)
                 return loi with { Output = string.IsNullOrWhiteSpace(output) ? loi.Output : output };
+            output = TachDauRa(nop.MaJDoodleLucNop, output);
             var state = ms > nop.GioiHanThoiGianMsLucNop ? "TimeLimit"
                 : kb > nop.GioiHanBoNhoKBLucNop ? "MemoryLimit"
                 : Khop(output, test.DauRaMongDoiLucCham, nop.KieuSoSanhLucNop) ? "Passed" : "WrongAnswer";
