@@ -12,5 +12,6 @@
 <hr />
 @foreach(var row in Model){<div class="card p-3 mb-2">
 <a asp-action="TaiVe" asp-route-id="@row.MaTaiLieu">@row.TenTaiLieu</a>
+@await Html.PartialAsync("_NutXoa", ("TaiLieu", row.MaTaiLieu, row.TenTaiLieu))
 </div>}
 </section>

@@ -54,6 +54,10 @@
 <td>@row.ThuTu</td>
 <td>
 <a asp-action="Edit" asp-route-id="@row.MaChuong">Sửa</a>
+@if (ViewBag.DuocXoa is HashSet<int> ids && ids.Contains(row.MaChuong))
+{
+    @await Html.PartialAsync("_NutXoa", ("ChuongHoc", row.MaChuong, row.TenChuong))
+}
 </td>
 </tr>}</tbody>
 </table>

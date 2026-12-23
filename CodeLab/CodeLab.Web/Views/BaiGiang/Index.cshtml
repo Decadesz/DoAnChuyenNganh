@@ -61,6 +61,10 @@
 <td>@row.BatBuoc</td>
 <td>
 <a asp-controller="Video" asp-action="Them" asp-route-id="@row.MaBaiGiang">Video</a> · <a asp-controller="TaiLieu" asp-action="Index" asp-route-id="@row.MaBaiGiang">Tài liệu</a> <a asp-action="Edit" asp-route-id="@row.MaBaiGiang">Sửa</a>
+@if (ViewBag.DuocXoa is HashSet<int> ids && ids.Contains(row.MaBaiGiang))
+{
+    @await Html.PartialAsync("_NutXoa", ("BaiGiang", row.MaBaiGiang, row.TenBaiGiang))
+}
 </td>
 </tr>}</tbody>
 </table>

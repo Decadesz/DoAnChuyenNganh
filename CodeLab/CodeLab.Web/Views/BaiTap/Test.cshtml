@@ -37,7 +37,7 @@
         <button type="button" id="addHidden" class="btn btn-outline-primary">+ Test chấm ẩn</button>
         <a asp-action="Test" asp-route-id="@Model.MaBaiTap" class="btn btn-link ms-auto">Tải lại</a>
     </div>
-    <small class="text-secondary">Chọn “Tắt” để ngừng dùng một test đã lưu. Test đã tắt vẫn giữ thứ tự và lịch sử.</small>
+    <small class="text-secondary">Chỉ xóa được test chưa có kết quả chấm. Muốn xóa test đang tính điểm, hãy ẩn bài tập trước. Chọn “Tắt” để ngừng dùng một test đã lưu. Test đã tắt vẫn giữ thứ tự và lịch sử.</small>
     <div class="bt-actions position-sticky d-flex flex-wrap align-items-center justify-content-between gap-3 border-top py-3 mt-4">
         <div aria-live="polite">
             <strong id="total"></strong>
@@ -51,6 +51,12 @@
             }
         </div>
     </div>
+</form>
+<form asp-controller="Xoa" asp-action="ThucHien" method="post" id="xoaTest">
+    <input type="hidden" name="loai" value="Test" />
+    <input type="hidden" name="id" id="maXoa" />
+    <input type="hidden" name="phienBan" value="@ViewBag.PhienBan" />
+    <input type="hidden" name="quayLai" value="@Url.Action("Test", "BaiTap", new { id = Model.MaBaiTap })" />
 </form>
 <template id="testRow">
     <div class="bt-row card p-3">
@@ -81,6 +87,7 @@
 @section Scripts {
     <script>
         (() => {
+            const allowed = new Set(@Html.Raw(System.Text.Json.JsonSerializer.Serialize((object?)ViewBag.TestXoa ?? Array.Empty<int>())));
             const initial = @Html.Raw(data);
             const form = document.getElementById('boTest');
             const rows = document.getElementById('rows');
@@ -134,7 +141,16 @@
                 const row = document.getElementById('testRow').content.firstElementChild.cloneNode(true);
                 row.querySelectorAll('[data-key]').forEach(input => input.value = String(t[input.dataset.key] ?? ''));
                 const remove = row.querySelector('button');
-                if (t.MaTest) remove.remove();
+                if (t.MaTest && !allowed.has(t.MaTest)) remove.remove();
+                else if (t.MaTest) {
+                    remove.textContent = 'Xóa';
+                    remove.onclick = () => {
+                        if (dirty) return alert('Hãy lưu thay đổi trước khi xóa test.');
+                        if (!confirm('Xóa vĩnh viễn test thứ ' + t.ThuTu + ' (mã ' + t.MaTest + ')?')) return;
+                        document.getElementById('maXoa').value = t.MaTest;
+                        document.getElementById('xoaTest').requestSubmit();
+                    };
+                }
                 else remove.addEventListener('click', () => { row.remove(); dirty = true; refresh(); });
                 rows.append(row);
                 return row;

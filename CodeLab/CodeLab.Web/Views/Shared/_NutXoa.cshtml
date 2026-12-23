@@ -1,0 +1,6 @@
+@model (string Loai, int Id, string Ten)
+<form asp-controller="Xoa" asp-action="ThucHien" asp-route-id="@Model.Id" method="post" class="d-inline-flex m-0" data-ten="@Model.Ten" onsubmit="return confirm('Xóa vĩnh viễn “' + this.dataset.ten + '” (mã @Model.Id)? Thao tác này không thể hoàn tác.')">
+    <input type="hidden" name="loai" value="@Model.Loai" />
+    <input type="hidden" name="quayLai" value="@(Context.Request.PathBase + Context.Request.Path + Context.Request.QueryString)" />
+    <button type="submit" class="btn btn-sm btn-outline-danger" aria-label="Xóa @Model.Ten">Xóa</button>
+</form>

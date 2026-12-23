@@ -27,6 +27,10 @@
                         <a asp-controller="LuyenTap" asp-action="Lam" asp-route-id="@b.MaBaiTap" class="btn btn-sm btn-primary">Làm thử</a>
                         <a asp-action="Sua" asp-route-id="@b.MaBaiTap" class="btn btn-sm btn-outline-primary">Sửa</a>
                         <a asp-action="Test" asp-route-id="@b.MaBaiTap" class="btn btn-sm btn-outline-secondary">Bộ kiểm thử</a>
+@if (ViewBag.DuocXoa is HashSet<int> ids && ids.Contains(b.MaBaiTap))
+{
+    @await Html.PartialAsync("_NutXoa", ("BaiTap", b.MaBaiTap, b.TenBaiTap))
+}
                     </td>
                 </tr>
             }

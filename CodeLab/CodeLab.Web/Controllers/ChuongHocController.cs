@@ -53,6 +53,7 @@ public class ChuongHocController : Controller
             .ThenBy(chuong => chuong.ThuTu)
             .ToListAsync();
 
+        ViewBag.DuocXoa = (await ChoXoa.Chuong(db).Select(x => x.MaChuong).ToListAsync()).ToHashSet();
         return View(danhSach);
     }
     public async Task<IActionResult> Edit(int id = 0)

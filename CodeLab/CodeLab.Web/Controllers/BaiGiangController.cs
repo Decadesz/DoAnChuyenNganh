@@ -61,6 +61,7 @@ public class BaiGiangController : Controller
             .ThenBy(bai => bai.ThuTu)
             .ToListAsync();
 
+        ViewBag.DuocXoa = (await ChoXoa.BaiGiang(db).Select(x => x.MaBaiGiang).ToListAsync()).ToHashSet();
         return View(danhSach);
     }
     public async Task<IActionResult> Edit(int id = 0)

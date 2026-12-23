@@ -14,6 +14,7 @@ public class BaiTapController(CodeLabContext db) : Controller
         ViewBag.Chuong = await (from c in db.ChuongHoc
                                 join k in db.KhoaHoc on c.MaKhoaHoc equals k.MaKhoaHoc
                                 select new { c.MaChuong, Ten = k.TenKhoaHoc + " - " + c.TenChuong }).ToDictionaryAsync(x => x.MaChuong, x => x.Ten);
+        ViewBag.DuocXoa = (await ChoXoa.BaiTap(db).Select(x => x.MaBaiTap).ToListAsync()).ToHashSet();
         return View(await db.BaiTap.AsNoTracking().OrderBy(x => x.MaChuong).ThenBy(x => x.ThuTu).ToListAsync());
     }
 
@@ -117,6 +118,7 @@ public class BaiTapController(CodeLabContext db) : Controller
         if (bai == null) return NotFound();
         var ds = await db.TruongHopKiemThu.AsNoTracking().Where(x => x.MaBaiTap == id)
             .OrderBy(x => x.ThuTu).ToListAsync();
+        ViewBag.TestXoa = await ChoXoa.Test(db).Where(t => t.MaBaiTap == id).Select(t => t.MaTest).ToListAsync();
         ViewBag.PhienBan = Convert.ToBase64String(bai.RowVersion);
         ViewBag.DanhSach = ds.Select(x => new DongTest
         {
