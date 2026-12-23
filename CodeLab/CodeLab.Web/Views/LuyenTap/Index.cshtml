@@ -2,10 +2,17 @@
 @{
     ViewData["Title"] = "Luyện tập";
     bool laAdmin = User.IsInRole("Admin");
+    var solved = ((List<int>)ViewBag.DaGiai).ToHashSet();
     var khoa = (KhoaHoc)ViewBag.Khoa;
 }
 <a asp-controller="Home" asp-action="ChiTiet" asp-route-id="@khoa.MaKhoaHoc">Về khóa học</a>
 <h1 class="my-4">Bài tập · @khoa.TenKhoaHoc</h1>
+@if (!laAdmin && Model.Count > 0)
+{
+    <p class="muted">Đã giải @(Model.Count(b => solved.Contains(b.MaBaiTap)))/@Model.Count bài tập</p>
+    <label class="mb-3" hidden data-unsolved><input type="checkbox" class="form-check-input me-2" />Chỉ xem bài chưa giải</label>
+    <p hidden data-all-done>Bạn đã giải hết các bài tập đang hiển thị.</p>
+}
 @if (Model.Count == 0)
 {
     <p>@(laAdmin ? "Khóa học chưa có bài tập." : "Khóa học chưa có bài tập được công bố.")</p>
@@ -14,17 +21,17 @@
 {
     var ds = Model.Where(x => x.MaChuong == c.MaChuong).ToList();
     if (ds.Count == 0) continue;
-    <section class="card p-4 mb-3">
+    <section data-exercises class="card p-4 mb-3">
         <h2 class="h4">@c.TenChuong</h2>
         @foreach (var b in ds)
         {
-            <div class="d-flex justify-content-between border-top align-items-center gap-3 py-3">
+            <div data-solved="@(solved.Contains(b.MaBaiTap) ? "yes" : "no")" class="d-flex flex-wrap justify-content-between border-top align-items-center gap-3 py-3">
                 <div>@b.ThuTu. @b.TenBaiTap <small class="text-secondary">@(b.BatBuoc ? "Bắt buộc" : "Tự luyện")</small></div>
                 @if (laAdmin && !b.HienThi)
                 {
                     <span class="badge bg-secondary">Đang ẩn</span>
                 }
-                <a asp-action="Lam" asp-route-id="@b.MaBaiTap" class="btn btn-outline-primary">@(laAdmin ? "Làm thử" : "Làm bài")</a>
+                <a asp-action="Lam" asp-route-id="@b.MaBaiTap" class="btn btn-outline-primary">@(laAdmin ? "Làm thử" : solved.Contains(b.MaBaiTap) ? "✓ Đã giải · Làm lại" : "Làm bài")</a>
             </div>
         }
     </section>

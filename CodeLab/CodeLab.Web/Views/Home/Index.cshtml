@@ -1,74 +1,103 @@
+@model List<TheKhoaHoc>
 @{
-    var danhSach = (List<KhoaHoc>)ViewBag.DanhSach;
-    var ngonNgu = (List<NgonNguLapTrinh>)ViewBag.Languages;
-    var tuKhoa = Context.Request.Query["q"];
-    var luaChon = Context.Request.Query["language"];
+    ViewData["Title"] = "Khóa học";
+    var languages = ((List<NgonNguLapTrinh>)ViewBag.Languages).ToDictionary(n => n.MaNgonNgu, n => n.TenNgonNgu);
+    var q = Context.Request.Query["q"].ToString();
+    var lang = Context.Request.Query["language"].ToString();
+    var loc = Context.Request.Query["loc"].ToString();
+    bool hv = User.IsInRole("HocVien");
+    bool filtered = q.Length + lang.Length + loc.Length > 0;
+    var next = Model.Where(k => k.DaHoc && k.Tiep.HasValue).OrderByDescending(k => k.GanNhat).FirstOrDefault();
 }
-
-<section class="hero">
-    <div>
-        <h1>Bắt đầu học<br /> <span>lập trình.</span></h1>
-        <p>Chọn một ngôn ngữ, xem lộ trình và bắt đầu từ bài học phù hợp với bạn.</p>
-        <a href="#khoa-hoc" class="btn btn-primary">Khám phá khóa học <span aria-hidden="true">↓</span></a>
-    </div>
-    <figure class="code-sample">
-        <figcaption><span aria-hidden="true">● ● ●</span> hello.py</figcaption>
-        <pre><code><span class="code-keyword">def</span> <span class="code-function">hello</span>(name):
-    <span class="code-keyword">return</span> <span class="code-string">f"Xin chào, {name}!"</span>
-
-<span class="code-function">print</span>(hello(<span class="code-string">"CodeLab"</span>))
-<span class="code-comment"># Xin chào, CodeLab!</span></code></pre>
-    </figure>
-</section>
-
-<section id="khoa-hoc" aria-labelledby="ten-danh-sach">
-    <div class="section-heading">
-        <h2 id="ten-danh-sach">Khóa học</h2>
-        <span class="result-count">@danhSach.Count khóa học</span>
-    </div>
-    <form asp-controller="Home" asp-action="Index" method="get" class="catalog-filter">
-        <input class="form-control" name="q" aria-label="Tên khóa học" placeholder="Tìm theo tên khóa học…" value="@tuKhoa" />
-        <select class="form-select" name="language" aria-label="Ngôn ngữ lập trình">
-            <option value="">Tất cả ngôn ngữ</option>
-            @foreach (var n in ngonNgu)
+@if (!filtered)
+{
+    <section class="welcome">
+        <div>
+            @if (next != null)
             {
-                <option value="@n.MaNgonNgu" selected="@(luaChon == n.MaNgonNgu.ToString())">@n.TenNgonNgu</option>
+                <div class="kicker">Khóa học của bạn</div>
+                <h1>@next.Ten</h1>
+                <p>Đã hoàn thành @next.Xong/@next.SoBai bài giảng</p>
+                <a class="btn btn-primary" asp-controller="HocTap" asp-action="BaiGiang" asp-route-id="@next.Tiep">@(next.Xong > 0 ? "Học tiếp" : "Bắt đầu học") →</a>
+                <a class="ms-3" asp-action="ChiTiet" asp-route-id="@next.Ma">Xem lộ trình</a>
+            }
+            else
+            {
+                <div class="kicker">CodeLab / Học lập trình</div>
+                <h1>Học từng bài.<br /><em>Viết từng dòng code.</em></h1>
+                <p>Xem bài giảng, viết code và kiểm tra kết quả ngay trên trình duyệt.</p>
+                <a class="btn btn-primary" href="#khoa-hoc">Khám phá khóa học ↓</a>
+            }
+        </div>
+    </section>
+}
+<section id="khoa-hoc">
+    <div class="catalog-title">
+        @if (filtered) { <h1>Khóa học</h1> } else { <h2>Khóa học</h2> }
+        <span>@Model.Count kết quả</span>
+    </div>
+    <form asp-action="Index" method="get" class="finder">
+        <input type="search" class="form-control" name="q" aria-label="Tên khóa học" placeholder="Tìm theo tên khóa học…" value="@q" />
+        <select name="language" class="form-select" aria-label="Ngôn ngữ lập trình">
+            <option value="">Tất cả ngôn ngữ</option>
+            @foreach (var n in languages)
+            {
+                <option value="@n.Key" selected="@(lang == n.Key.ToString())">@n.Value</option>
             }
         </select>
-        <button class="btn btn-primary">Tìm khóa học</button>
+        <select name="loc" class="form-select" aria-label="Nhóm khóa học">
+            <option value="">Tất cả khóa học</option>
+            @if (hv) { <option value="da-hoc" selected="@(loc == "da-hoc")">Đã đăng ký</option> }
+            <option value="mien-phi" selected="@(loc == "mien-phi")">Miễn phí</option>
+        </select>
+        <button class="btn btn-primary">Tìm kiếm</button>
+        @if (filtered) { <a class="btn btn-outline-secondary" asp-action="Index">Xóa lọc</a> }
     </form>
-    @if (danhSach.Count == 0)
+    @if (Model.Count == 0)
     {
-        <div class="alert alert-info">Chưa có khóa học hiển thị phù hợp.</div>
+        <div class="card p-4 text-center"><h2>Chưa có khóa học phù hợp</h2><a asp-action="Index">Xem tất cả khóa học →</a></div>
     }
-    <div class="row g-3">
-        @foreach (var c in danhSach)
-        {
-            var tenNgonNgu = ngonNgu.Find(n => n.MaNgonNgu == c.MaNgonNgu)?.TenNgonNgu;
-            <div class="col-md-6 col-lg-4">
-                <article class="card course-card h-100">
-                    @if (Uri.TryCreate(c.HinhDaiDien, UriKind.Absolute, out var imageUri) && imageUri.Scheme == "https")
-                    {
-                        <img src="@imageUri.AbsoluteUri" alt="Ảnh khóa học @c.TenKhoaHoc" class="card-img-top course-image" loading="lazy" referrerpolicy="no-referrer" />
-                    }
-                    <div class="card-body">
-                        <div class="course-tags">
-                            @if (tenNgonNgu != null)
-                            {
-                                <span class="language-tag">@tenNgonNgu</span>
-                            }
-                            <span>@c.TrinhDo</span>
-                        </div>
-                        <h3><a asp-action="ChiTiet" asp-route-id="@c.MaKhoaHoc">@c.TenKhoaHoc</a></h3>
-                        <p class="course-description">@c.MoTaNgan</p>
-                        <div class="course-meta">
-                            <strong>@(c.HocPhi == 0 ? "Miễn phí" : c.HocPhi.ToString("N0") + " đ")</strong>
-                            <span>@(c.MoBan ? "Đang mở bán" : "Chưa mở bán / tạm ngừng bán")</span>
-                        </div>
-                        <a class="btn btn-outline-primary" asp-action="ChiTiet" asp-route-id="@c.MaKhoaHoc">Xem khóa học <span aria-hidden="true">→</span></a>
-                    </div>
-                </article>
+    <div class="catalog">
+    @foreach (var k in Model)
+    {
+        string name = languages.GetValueOrDefault(k.NgonNgu) ?? "Code";
+        string tone = name.ToLowerInvariant() switch { "python" => "sun", "c#" => "iris", "c++" => "sky", "java" => "coral", _ => "green" };
+        <article class="tile @tone">
+            <div class="tile-top">
+                <span class="lang-symbol" aria-hidden="true">@(name == "Python" ? "Py" : name == "Java" ? "Ja" : name.Length <= 3 ? name : "{}")</span>
+                <div><strong>@name</strong><small>@k.TrinhDo</small></div>
+                @if (k.DaHoc) { <small class="tag">Đã đăng ký</small> }
+                else if (!k.MoBan) { <small class="tag">Tạm ngừng</small> }
             </div>
-        }
+            @if (Uri.TryCreate(k.Anh, UriKind.Absolute, out var image) && image.Scheme == "https")
+            {
+                <img class="cover" src="@image.AbsoluteUri" alt="" loading="lazy" referrerpolicy="no-referrer" />
+            }
+            <h3><a asp-action="ChiTiet" asp-route-id="@k.Ma">@k.Ten</a></h3>
+            <p>@k.MoTa</p>
+            <small>@k.SoBai bài giảng <span aria-hidden="true"> · </span> @k.SoTap bài tập</small>
+            @if (k.DaHoc && k.SoBai > 0)
+            {
+                <progress value="@k.Xong" max="@k.SoBai" aria-label="Bài giảng đã hoàn thành"></progress>
+            }
+            <div class="tile-bottom">
+                @if (k.DaHoc && k.Tiep.HasValue)
+                {
+                    <strong>@k.Xong/@k.SoBai bài giảng</strong>
+                    <a asp-controller="HocTap" asp-action="BaiGiang" asp-route-id="@k.Tiep">@(k.Xong > 0 ? "Học tiếp" : "Bắt đầu") →</a>
+                }
+                else if (k.DaHoc && k.SoTap > 0)
+                {
+                    <a asp-action="ChiTiet" asp-route-id="@k.Ma">Lộ trình</a>
+                    <a asp-controller="LuyenTap" asp-action="Index" asp-route-id="@k.Ma">Luyện tập →</a>
+                }
+                else
+                {
+                    <strong>@(k.DaHoc ? "Đã đăng ký" : k.Gia == 0 ? "Miễn phí" : k.Gia.ToString("N0", System.Globalization.CultureInfo.GetCultureInfo("vi-VN")) + " đ")</strong>
+                    <a asp-action="ChiTiet" asp-route-id="@k.Ma">Xem chi tiết →</a>
+                }
+            </div>
+        </article>
+    }
     </div>
 </section>

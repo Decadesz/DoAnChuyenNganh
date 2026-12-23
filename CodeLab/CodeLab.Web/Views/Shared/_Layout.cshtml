@@ -1,4 +1,13 @@
-﻿<!doctype html>
+@{
+    var ctl = ViewContext.RouteData.Values["controller"]?.ToString();
+    var act = ViewContext.RouteData.Values["action"]?.ToString();
+    bool admin = User.IsInRole("Admin");
+    bool learner = User.IsInRole("HocVien");
+    bool signed = User.Identity?.IsAuthenticated == true;
+    var account = User.Identity?.Name ?? "Tài khoản";
+    var manage = new[] { ("KhoaHoc","Index","Khóa học"), ("ChuongHoc","Index","Chương học"), ("BaiGiang","Index","Bài giảng"), ("BaiTap","Index","Bài tập"), ("QuanTri","TaiKhoan","Học viên"), ("QuanTri","DonHang","Đơn hàng"), ("ThongKe","Index","Thống kê") };
+}
+<!doctype html>
 <html lang="vi" data-bs-theme="dark">
 <head>
     <meta charset="utf-8" />
@@ -7,58 +16,71 @@
     <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/css/baocao.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/studio.css" asp-append-version="true" />
 </head>
-<body>
-    <header class="site-header">
-        <nav class="container shell-nav" aria-label="Điều hướng chính">
-            <a class="brand" asp-controller="Home" asp-action="Index"><span aria-hidden="true">&gt;_</span> CodeLab</a>
-            <div class="nav-links">
-                <a asp-controller="Home" asp-action="Index">Khóa học</a>
-                @* Lấy vai trò từ Identity để chọn menu. Controller kiểm tra lại quyền khi nhận yêu cầu. *@
-                @if (User.IsInRole("Admin"))
-                {
-                    <a asp-controller="KhoaHoc" asp-action="Index">Quản lý khóa học</a>
-                    <a asp-controller="ChuongHoc" asp-action="Index">Chương học</a>
-                    <a asp-controller="BaiGiang" asp-action="Index">Bài giảng</a>
-                    <a asp-controller="QuanTri" asp-action="TaiKhoan">Học viên</a>
-                    <a asp-controller="QuanTri" asp-action="DonHang">Đơn hàng</a>
-                    <a asp-controller="BaiTap" asp-action="Index">Bài tập</a>
-                    <a asp-controller="ThongKe" asp-action="Index">Thống kê</a>
-                }
-            </div>
-            <div class="nav-account">
-                @if (User.Identity?.IsAuthenticated == true)
-                {
-                    @if (User.IsInRole("HocVien"))
-                    {
-                        <a asp-controller="TienDo" asp-action="Index">Tiến độ</a>
-                        <a asp-controller="TienDo" asp-action="LichSu">Lịch sử làm bài</a>
-                        <a asp-controller="DonHang" asp-action="Index">Đơn hàng của tôi</a>
-                    }
-                    <span class="account-name" title="@User.Identity.Name">@User.Identity.Name</span>
-                    <a asp-controller="TaiKhoan" asp-action="DoiMatKhau">Đổi mật khẩu</a>
-                    <form method="post" asp-controller="TaiKhoan" asp-action="DangXuat">
-                        <button class="btn btn-outline-secondary btn-sm">Đăng xuất</button>
-                    </form>
-                }
-                else
-                {
-                    <a asp-controller="TaiKhoan" asp-action="DangNhap">Đăng nhập</a>
-                    <a class="btn btn-primary btn-sm" asp-controller="TaiKhoan" asp-action="DangKy">Đăng ký</a>
-                }
-            </div>
-        </nav>
-    </header>
-    <main class="container site-main">
-        @* TempData mang thông báo từ action ghi dữ liệu sang trang sau khi chuyển hướng. *@
-        @if (TempData["Message"] is string message)
+<body data-page="@(ctl + "-" + act)">
+<a class="visually-hidden-focusable btn btn-primary" href="#main">Bỏ qua menu</a>
+<header class="site-header">
+<nav class="container topbar" aria-label="Điều hướng chính">
+    <a class="brand" asp-controller="Home" asp-action="Index"><span aria-hidden="true">&gt;_</span>CodeLab</a>
+    <button type="button" class="menu-button btn btn-outline-secondary d-lg-none" data-bs-toggle="collapse" data-bs-target="#links" aria-controls="links" aria-expanded="false">☰ Menu</button>
+    <div class="collapse d-lg-flex" id="links">
+        <a asp-controller="Home" asp-action="Index" aria-current="@(ctl == "Home" ? "page" : null)">Khóa học</a>
+        @if (learner)
         {
-            <div class="alert alert-info" role="status">@message</div>
+            <a asp-controller="TienDo" asp-action="Index" aria-current="@(ctl == "TienDo" && act == "Index" ? "page" : null)">Tiến độ</a>
+            <a asp-controller="TienDo" asp-action="LichSu" aria-current="@(ctl == "TienDo" && act == "LichSu" ? "page" : null)">Lịch sử làm bài</a>
+            <a asp-controller="DonHang" asp-action="Index" aria-current="@(ctl == "DonHang" ? "page" : null)">Đơn hàng</a>
         }
-        @RenderBody()
-    </main>
-    <footer class="container site-footer">CodeLab - Học lập trình trực tuyến</footer>
-    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
-    @await RenderSectionAsync("Scripts", required: false)
+        @if (admin)
+        {
+            <div class="dropdown">
+                <button class="dropdown-toggle" data-bs-toggle="dropdown" aria-expanded="false">Quản trị</button>
+                <div class="dropdown-menu">
+                    @foreach (var item in manage)
+                    {
+                        <a class="dropdown-item" asp-controller="@item.Item1" asp-action="@item.Item2">@item.Item3</a>
+                    }
+                </div>
+            </div>
+        }
+    </div>
+    @if (signed)
+    {
+        <div class="dropdown account">
+            <button class="dropdown-toggle" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Menu tài khoản"><b aria-hidden="true">@(account.Length > 0 ? account.Substring(0,1).ToUpperInvariant() : "?")</b><span class="account-name">@account</span></button>
+            <div class="dropdown-menu dropdown-menu-end">
+                <div class="px-3 py-2 small text-body-secondary text-break">@account</div>
+                <a class="dropdown-item" asp-controller="TaiKhoan" asp-action="DoiMatKhau">Đổi mật khẩu</a>
+                <form method="post" asp-controller="TaiKhoan" asp-action="DangXuat"><button class="dropdown-item text-danger-emphasis">Đăng xuất</button></form>
+            </div>
+        </div>
+    }
+    else
+    {
+        <div class="guest"><a asp-controller="TaiKhoan" asp-action="DangNhap">Đăng nhập</a><a class="btn btn-primary" asp-controller="TaiKhoan" asp-action="DangKy">Đăng ký</a></div>
+    }
+</nav>
+</header>
+<main class="container site-main" id="main">
+    @if (admin && manage.Any(x => x.Item1 == ctl))
+    {
+        <nav class="manage" aria-label="Quản trị">
+            @foreach (var item in manage)
+            {
+                <a asp-controller="@item.Item1" asp-action="@item.Item2" aria-current="@(ctl == item.Item1 && (ctl != "QuanTri" || act == item.Item2) ? "page" : null)">@item.Item3</a>
+            }
+        </nav>
+    }
+    @if (TempData["Message"] is string message)
+    {
+        <div class="alert alert-info" role="status">@message</div>
+    }
+    @RenderBody()
+</main>
+<footer class="container site-footer d-flex justify-content-between"><strong>CodeLab</strong><a href="#main">Lên đầu trang ↑</a></footer>
+<script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+<script src="~/js/studio.js" asp-append-version="true"></script>
+@await RenderSectionAsync("Scripts", required: false)
 </body>
 </html>

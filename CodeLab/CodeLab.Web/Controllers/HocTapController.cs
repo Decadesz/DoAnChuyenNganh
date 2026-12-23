@@ -62,6 +62,7 @@ public class HocTapController : Controller
                 .Select(t => (int?)t.MaBaiTap).FirstOrDefaultAsync();
             nav = nav with { BaiKhac = tap };
         }
+        ViewBag.DanhMuc = ds;
         ViewBag.DieuHuong = nav;
         ViewBag.CoTheHoanThanh = daDangKy && bai.HienThi && !admin;
         return View(new LessonPage(bai, taiLieu, daHoanThanh));

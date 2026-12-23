@@ -5,6 +5,16 @@
     var chiTiet = chamThu ? ViewBag.ChiTietThu as List<KetQuaKiemThu> : null;
     decimal toiDa = chamThu ? (decimal)ViewBag.ToiDa : 100m;
     ViewData["Title"] = chamThu ? "Kết quả chấm thử" : "Kết quả chấm bài";
+    string Nhan(string state) => state == "Passed" ? "Đạt" : LichSuVm.Nhan(state);
+    var hint = Model.TrangThai switch
+    {
+        "WrongAnswer" => "Kiểm tra định dạng đầu ra và các trường hợp đặc biệt. Chỉ in nội dung đề bài yêu cầu.",
+        "TimeLimit" => "Kiểm tra điều kiện dừng vòng lặp và số lần lặp.",
+        "MemoryLimit" => "Kiểm tra kích thước dữ liệu, mảng và độ sâu đệ quy.",
+        "ServiceError" => "Dịch vụ chấm chưa trả đủ kết quả. Hãy thử lại sau.",
+        "Accepted" => "Bạn đã vượt qua toàn bộ test chấm.",
+        _ => ""
+    };
     var ds = (List<DongCham>)ViewBag.Test;
 }
 @if (chamThu)
@@ -22,7 +32,8 @@ else
 }
 <div class="card p-4 my-4">
     <h2 class="h4">@(Model.Diem.HasValue ? Model.Diem.Value.ToString("0.##") + " / " + toiDa.ToString("0.##") + " điểm" : "Chưa có điểm")</h2>
-    <p>@Model.TrangThai · Đạt @Model.SoTestDat / @Model.TongTestCham test · @Model.NgayNop.AddHours(7).ToString("dd/MM/yyyy HH:mm")</p>
+    @if (hint.Length > 0) { <p class="@(Model.TrangThai == "Accepted" ? "text-success" : "text-warning")">@hint</p> }
+    <p>@Nhan(Model.TrangThai) · Đạt @Model.SoTestDat / @Model.TongTestCham test · @Model.NgayNop.AddHours(7).ToString("dd/MM/yyyy HH:mm")</p>
     @if (Model.ThongBaoLoi != null)
     {
         <p class="text-warning">@Model.ThongBaoLoi</p>
@@ -36,7 +47,7 @@ else
                     var t = ds[i];
                     <tr>
                         <td>@(i + 1)</td>
-                        <td><span class="badge @(t.TrangThai == "Passed" ? "bg-success" : "bg-secondary")">@t.TrangThai</span></td>
+                        <td><span class="badge @(t.TrangThai == "Passed" ? "bg-success" : "bg-secondary")">@Nhan(t.TrangThai)</span></td>
                         <td>@(t.Diem?.ToString("0.##") ?? "—") / @t.ToiDa.ToString("0.##")</td>
                         <td>@(t.Ms?.ToString("0.###") ?? "—")</td>
                         <td>@(t.KB?.ToString("0.###") ?? "—")</td>
@@ -76,7 +87,7 @@ else
 {
     @if (ViewBag.ChoLamLai == true)
     {
-        <a asp-action="Lam" asp-route-id="@Model.MaBaiTap" class="btn btn-primary">Làm lại</a>
+        <a asp-action="Lam" asp-route-id="@Model.MaBaiTap" asp-route-tuBaiNop="@Model.MaBaiNop" class="btn btn-primary">Sửa mã và nộp lại</a>
     }
     <a asp-controller="TienDo" asp-action="LichSu" asp-route-khoa="@Model.MaKhoaHoc" class="btn btn-outline-primary">Lịch sử làm bài</a>
 }

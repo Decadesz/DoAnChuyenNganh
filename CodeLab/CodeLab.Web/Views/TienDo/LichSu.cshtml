@@ -51,7 +51,7 @@
                         <a asp-controller="LuyenTap" asp-action="KetQua" asp-route-id="@n.Id" class="btn btn-sm btn-outline-primary">Chi tiết</a>
                         @if (n.ChoLamLai)
                         {
-                            <a asp-controller="LuyenTap" asp-action="Lam" asp-route-id="@n.MaBaiTap" class="btn btn-sm btn-outline-secondary">Làm lại</a>
+                            <a asp-controller="LuyenTap" asp-action="Lam" asp-route-id="@n.MaBaiTap" asp-route-tuBaiNop="@n.Id" class="btn btn-sm btn-outline-secondary">Sửa mã</a>
                         }
                     </td>
                 </tr>

@@ -18,9 +18,9 @@
         <div>Chấm thử dùng test ẩn đang bật và tiêu tốn lượt JDoodle. Kết quả chỉ hiển thị ở lần chạy này.</div>
     </div>
 }
-<h1 class="mt-3">@Model.TenBaiTap</h1>
-<p class="text-secondary">Giới hạn mỗi test · @Model.GioiHanThoiGianMs ms · @Model.GioiHanBoNhoKB KB · @Model.KieuSoSanh</p>
-<div class="row g-4">
+<h1 class="mt-3 mb-2">@Model.TenBaiTap</h1>
+<p class="text-secondary">Mỗi test · @(Model.GioiHanThoiGianMs / 1000m) giây · @(Model.GioiHanBoNhoKB / 1024m) MB · @(Model.KieuSoSanh switch { "TrimEnd" => "Bỏ khoảng trắng cuối đáp án", "Tokens" => "So sánh từng từ", _ => "So sánh chính xác" })</p>
+<div class="row g-4 practice">
     <div class="col-lg-5">
         <section class="card p-4">
             <h2 class="h5">Đề bài</h2>
@@ -42,8 +42,8 @@
         {
             <p class="alert alert-warning">Bài chưa có ngôn ngữ đang hoạt động. Hãy kiểm tra cấu hình bài tập.</p>
         }
-        <form id="form-lam-bai" asp-action="Nop" asp-route-id="@Model.MaBaiTap" method="post" class="card p-4 gap-3">
-            <div asp-validation-summary="All" class="text-danger"></div>
+        <form id="form-lam-bai" asp-action="Nop" asp-route-id="@Model.MaBaiTap" method="post" class="card p-3 gap-3">
+            <div asp-validation-summary="All" role="alert" class="text-danger"></div>
             <label>
                 Ngôn ngữ
                 <select name="maNgonNgu" class="form-select" required>
@@ -53,9 +53,14 @@
                     }
                 </select>
             </label>
-            <label>Mã nguồn<textarea name="maNguon" class="form-control font-monospace mt-2" spellcheck="false" rows="15" required maxlength="50000">@ViewBag.Code</textarea></label>
+            <div class="tools">
+                <label for="source">Mã nguồn</label>
+                <button type="button" hidden data-expand class="btn btn-sm btn-outline-secondary" aria-pressed="false">Mở rộng</button>
+            </div>
+            <textarea id="source" autocapitalize="off" autocorrect="off" autocomplete="off" placeholder="Nhập mã nguồn tại đây…" name="maNguon" class="form-control font-monospace mt-2" spellcheck="false" rows="14" required maxlength="50000">@ViewBag.Code</textarea>
             <small class="text-secondary">Mã nguồn được gửi tới JDoodle để chạy. Không nhập mật khẩu hoặc khóa API. Chạy thử không ghi điểm.</small>
-            <div class="d-flex gap-2">
+            <span role="status" class="small" data-running></span>
+            <div class="actions">
                 @if (mau.Count > 0)
                 {
                     <button type="submit" name="thaoTac" value="mau" class="btn btn-outline-secondary">Chạy thử</button>
@@ -72,11 +77,11 @@
         </form>
         @if (results != null)
         {
-            <div class="card p-4 mt-3">
+            <div class="card p-4 mt-3" data-output tabindex="-1">
                 <h2 class="h5">Kết quả chạy thử</h2>
                 @for (int i = 0; i < results.Count; i++)
                 {
-                    <strong>Ví dụ @(i + 1) · @results[i].TrangThai</strong>
+                    <strong>Ví dụ @(i + 1) · @(results[i].TrangThai == "Passed" ? "Đạt" : LichSuVm.Nhan(results[i].TrangThai))</strong>
                     <pre class="p-2 bg-body-tertiary">@results[i].Output</pre>
                 }
             </div>

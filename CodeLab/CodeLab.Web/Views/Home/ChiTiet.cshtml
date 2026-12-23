@@ -1,40 +1,56 @@
 ﻿@model KhoaHoc
 @{
-    var chuong = (List<ChuongHoc>)ViewBag.Chuong;
-    var bai = (List<LessonOutline>)ViewBag.Bai;
-}
-@{
     ViewData["Title"] = Model.TenKhoaHoc;
+    var chapters = (List<ChuongHoc>)ViewBag.Chuong;
+    var lessons = (List<LessonOutline>)ViewBag.Bai;
+    var done = ((List<int>)ViewBag.DaXong).ToHashSet();
+    bool access = ViewBag.CoQuyen == true || User.IsInRole("Admin");
+    var ordered = chapters.SelectMany(c => lessons.Where(g => g.MaChuong == c.MaChuong)).ToList();
+    var next = ordered.FirstOrDefault(g => (access || g.HocThu) && !done.Contains(g.MaBaiGiang));
+    int count = ordered.Count(g => done.Contains(g.MaBaiGiang));
 }
-<a asp-action="Index">Danh sách khóa học</a>
-<section class="card course-detail-hero">
-    <h1>@Model.TenKhoaHoc</h1>
-    @if (Uri.TryCreate(Model.HinhDaiDien, UriKind.Absolute, out var imageUri) && imageUri.Scheme == "https")
-    {
-        <img src="@imageUri.AbsoluteUri" alt="Ảnh khóa học @Model.TenKhoaHoc" class="img-fluid rounded mb-3" style="max-height:320px" referrerpolicy="no-referrer" />
-    }
-    <p>@Model.MoTaNgan</p>
-    @if (!string.IsNullOrWhiteSpace(Model.MoTaChiTiet))
-    {
-        <div class="lesson">@Model.MoTaChiTiet</div>
-    }
-    <dl class="course-facts">
-        <div><dt>Trình độ</dt><dd>@Model.TrinhDo</dd></div>
-        <div><dt>Học phí</dt><dd>@(Model.HocPhi == 0 ? "Miễn phí" : Model.HocPhi.ToString("N0") + " đ")</dd></div>
-        <div><dt>Trạng thái</dt><dd>@(Model.MoBan ? "Đang mở bán" : "Chưa mở bán / tạm ngừng bán")</dd></div>
-    </dl>
-</section>
+<a class="back" asp-action="Index" asp-fragment="khoa-hoc">← Khóa học</a>
+<div class="course-grid">
+    <section>
+        <div class="kicker">@Model.TrinhDo</div>
+        <h1>@Model.TenKhoaHoc</h1>
+        <p class="muted">@Model.MoTaNgan</p>
+        @if (!string.IsNullOrWhiteSpace(Model.MoTaChiTiet))
+        {
+            <details class="mb-4"><summary>Giới thiệu khóa học</summary><div class="lesson mt-2">@Model.MoTaChiTiet</div></details>
+        }
+    </section>
+    <aside class="card p-4 enroll">
+        @if (Uri.TryCreate(Model.HinhDaiDien, UriKind.Absolute, out var image) && image.Scheme == "https")
+        {
+            <img class="cover" src="@image.AbsoluteUri" alt="" referrerpolicy="no-referrer" />
+        }
+        @if (ViewBag.CoQuyen == true)
+        {
+            <strong>Đã học @count/@ordered.Count bài giảng</strong>
+            @if (ordered.Count > 0) { <progress max="@ordered.Count" value="@count" aria-label="Bài giảng đã học"></progress> }
+        }
+        else
+        {
+            <strong class="h4">@(Model.HocPhi == 0 ? "Miễn phí" : Model.HocPhi.ToString("N0", System.Globalization.CultureInfo.GetCultureInfo("vi-VN")) + " đ")</strong>
+            @if (!Model.MoBan) { <span>Tạm ngừng đăng ký</span> }
+        }
+        <span class="muted">@chapters.Count chương · @ordered.Count bài giảng · @ViewBag.SoTap bài tập</span>
+        @if (next != null)
+        {
+            <a asp-controller="HocTap" asp-action="BaiGiang" asp-route-id="@next.MaBaiGiang" class="btn @(access ? "btn-primary" : "btn-outline-primary")">@(!access ? "Học thử" : count == 0 ? "Bắt đầu học" : "Học tiếp") →</a>
+        }
 @if (User.IsInRole("Admin"))
 {
-    <a asp-controller="LuyenTap" asp-action="Index" asp-route-id="@Model.MaKhoaHoc" class="btn btn-primary mb-3">Làm thử bài tập</a>
+    <a asp-controller="LuyenTap" asp-action="Index" asp-route-id="@Model.MaKhoaHoc" class="btn btn-outline-primary">Làm thử bài tập</a>
 }
 else if (ViewBag.CoQuyen == true)
 {
-    <p class="text-success">Bạn đã có quyền học khóa này.</p>
-    @if (User.IsInRole("HocVien"))
+    
+    if (User.IsInRole("HocVien"))
     {
-        <a asp-controller="LuyenTap" asp-action="Index" asp-route-id="@Model.MaKhoaHoc" class="btn btn-primary mb-3">Làm bài tập</a>
-        <a asp-controller="TienDo" asp-action="Index" asp-fragment="@("khoa-" + Model.MaKhoaHoc)" class="btn btn-outline-primary mb-3">Xem tiến độ</a>
+        <a asp-controller="LuyenTap" asp-action="Index" asp-route-id="@Model.MaKhoaHoc" class="btn btn-outline-primary">Làm bài tập</a>
+        <a asp-controller="TienDo" asp-action="Index" asp-fragment="@("khoa-" + Model.MaKhoaHoc)" class="btn btn-outline-primary">Xem tiến độ</a>
     }
 }
 else if (Model.HienThi && Model.MoBan)
@@ -58,35 +74,29 @@ else if (Model.HienThi && Model.MoBan)
         </a>
     }
 }
-<h2>Lộ trình khóa học</h2>
-@if (chuong.Count == 0)
-{
-    <p>Lộ trình đang được cập nhật.</p>
-}
-@foreach (var chapter in chuong)
-{
-    <section class="card chapter-card">
-        <h3>@chapter.ThuTu. @chapter.TenChuong</h3>
-        <ol>
-            @foreach (var lesson in bai.Where(x => x.MaChuong == chapter.MaChuong))
-            {
-                <li>
-                    @* Hiện liên kết khi bài học thử hoặc tài khoản đủ quyền. Action BaiGiang sẽ kiểm tra lại ở máy chủ. *@
-                    @if (lesson.HocThu || ViewBag.CoQuyen == true || User.IsInRole("Admin"))
-                    {
-                        <a asp-controller="HocTap" asp-action="BaiGiang" asp-route-id="@lesson.MaBaiGiang">@lesson.TenBaiGiang</a>
-                        @* Hiện liên kết khi bài học thử hoặc tài khoản đủ quyền. Action BaiGiang sẽ kiểm tra lại ở máy chủ. *@
-                        @if (lesson.HocThu)
+    </aside>
+    <section>
+        <h2 class="mb-3">Lộ trình khóa học</h2>
+        @if (chapters.Count == 0) { <p>Lộ trình đang được cập nhật.</p> }
+        @foreach (var chapter in chapters)
+        {
+            var items = ordered.Where(g => g.MaChuong == chapter.MaChuong).ToList();
+            <details class="outline" open="@(chapter.MaChuong == (next?.MaChuong ?? chapters.First().MaChuong))">
+                <summary>@chapter.ThuTu. @chapter.TenChuong <small>· @items.Count bài</small></summary>
+                @if (items.Count == 0) { <p class="px-3 muted">Chưa có bài giảng.</p> }
+                @foreach (var g in items)
+                {
+                    <div class="outline-item">
+                        @if (access || g.HocThu)
                         {
-                            <small class="trial-tag">Học thử</small>
+                            <a asp-controller="HocTap" asp-action="BaiGiang" asp-route-id="@g.MaBaiGiang">@g.TenBaiGiang</a>
+                            @if (done.Contains(g.MaBaiGiang)) { <span class="tag">✓ Đã học</span> }
+                            else if (!access) { <span class="tag">Học thử</span> }
                         }
-                    }
-                    else
-                    {
-                        <span>@lesson.TenBaiGiang - Dành cho học viên đã có quyền</span>
-                    }
-                </li>
-            }
-        </ol>
+                        else { <span>@g.TenBaiGiang</span><small>Cần đăng ký</small> }
+                    </div>
+                }
+            </details>
+        }
     </section>
-}
+</div>

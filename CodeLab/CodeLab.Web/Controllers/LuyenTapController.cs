@@ -33,6 +33,9 @@ public class LuyenTapController(CodeLabContext db, JDoodleService runner) : Cont
             return Forbid();
         var khoa = await db.KhoaHoc.AsNoTracking().SingleOrDefaultAsync(x => x.MaKhoaHoc == id);
         if (khoa == null) return NotFound();
+        ViewBag.DaGiai = LaAdmin ? new List<int>() : await db.BaiNop
+            .Where(n => n.MaHocVien == U && n.MaKhoaHoc == id && n.TrangThai == "Accepted")
+            .Select(n => n.MaBaiTap).Distinct().ToListAsync();
         ViewBag.Khoa = khoa;
         ViewBag.Chuong = await db.ChuongHoc.Where(x => x.MaKhoaHoc == id).OrderBy(x => x.ThuTu).ToListAsync();
         return View(await DuocLam().Where(x => x.MaKhoaHoc == id).OrderBy(x => x.ThuTu).ToListAsync());
@@ -41,10 +44,20 @@ public class LuyenTapController(CodeLabContext db, JDoodleService runner) : Cont
     private IQueryable<NgonNguLapTrinh> NgonNgu(int id) => db.NgonNguLapTrinh.Where(n => n.DangHoatDong
         && db.BaiTapNgonNgu.Any(x => x.MaBaiTap == id && x.MaNgonNgu == n.MaNgonNgu && x.DangSuDung));
 
-    public async Task<IActionResult> Lam(int id)
+    public async Task<IActionResult> Lam(int id, long? tuBaiNop = null)
     {
         var b = await DuocLam().SingleOrDefaultAsync(x => x.MaBaiTap == id);
         if (b == null) return NotFound();
+        // Chỉ mở lại mã của chính học viên trong đúng bài còn quyền truy cập.
+        if (tuBaiNop.HasValue && !LaAdmin)
+        {
+            var cu = await db.BaiNop.AsNoTracking()
+                .Where(n => n.MaBaiNop == tuBaiNop.Value && n.MaHocVien == U && n.MaBaiTap == id && n.MaKhoaHoc == b.MaKhoaHoc)
+                .Select(n => new { n.MaNguon, n.MaNgonNgu }).SingleOrDefaultAsync();
+            if (cu == null) return NotFound();
+            ViewBag.Code = cu.MaNguon;
+            ViewBag.Chon = cu.MaNgonNgu;
+        }
         return await Form(b);
     }
 
