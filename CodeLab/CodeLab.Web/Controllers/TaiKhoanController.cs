@@ -88,35 +88,35 @@ public async Task<IActionResult> DangKy(RegisterInput input)
 
         foreach (var error in result.Errors)
         {
-            if (error.Code == "PasswordTooShort")
-            {
-                int doDaiToiThieu = users.Options.Password.RequiredLength;
-                ModelState.AddModelError("", $"Mật khẩu phải có ít nhất {doDaiToiThieu} ký tự.");
-            }
-            else if (error.Code == "PasswordRequiresDigit")
-            {
-                ModelState.AddModelError("", "Mật khẩu phải có ít nhất một chữ số.");
-            }
-            else if (error.Code == "PasswordRequiresLower")
-            {
-                ModelState.AddModelError("", "Mật khẩu phải có ít nhất một chữ thường.");
-            }
-            else if (error.Code == "PasswordRequiresUpper")
-            {
-                ModelState.AddModelError("", "Mật khẩu phải có ít nhất một chữ hoa.");
-            }
-            else if (error.Code == "PasswordRequiresNonAlphanumeric")
-            {
-                ModelState.AddModelError("", "Mật khẩu phải có ít nhất một ký tự đặc biệt.");
-            }
-            else if (error.Code == "InvalidUserName" || error.Code == "InvalidEmail")
-            {
-                ModelState.AddModelError("", "Email không hợp lệ. Vui lòng kiểm tra lại.");
-            }
-            else
-            {
-                ModelState.AddModelError("", error.Description);
-            }
+                if (error.Code == "PasswordTooShort")
+                {
+                    int doDaiToiThieu = users.Options.Password.RequiredLength;
+                    ModelState.AddModelError("", $"Mật khẩu phải có ít nhất {doDaiToiThieu} ký tự.");
+                }
+                else if (error.Code == "PasswordRequiresDigit")
+                {
+                    ModelState.AddModelError("", "Mật khẩu phải có ít nhất một chữ số.");
+                }
+                else if (error.Code == "PasswordRequiresLower")
+                {
+                    ModelState.AddModelError("", "Mật khẩu phải có ít nhất một chữ thường.");
+                }
+                else if (error.Code == "PasswordRequiresUpper")
+                {
+                    ModelState.AddModelError("", "Mật khẩu phải có ít nhất một chữ hoa.");
+                }
+                else if (error.Code == "PasswordRequiresNonAlphanumeric")
+                {
+                    ModelState.AddModelError("", "Mật khẩu phải có ít nhất một ký tự đặc biệt.");
+                }
+                else if (error.Code == "InvalidUserName" || error.Code == "InvalidEmail")
+                {
+                    ModelState.AddModelError("", "Email không hợp lệ. Vui lòng kiểm tra lại.");
+                }
+                else
+                {
+                    ModelState.AddModelError("", "Không thể đăng ký tài khoản. Vui lòng kiểm tra lại thông tin.");
+                }
         }
 
         return View(input);
@@ -154,7 +154,47 @@ public async Task<IActionResult> DangKy(RegisterInput input)
         var result = await users.ChangePasswordAsync(user, input.OldPassword, input.NewPassword);
         if (!result.Succeeded)
         {
-            foreach (var error in result.Errors) ModelState.AddModelError("","Mật khẩu cũ không đúng!");
+            foreach (var error in result.Errors)
+            {
+                switch (error.Code)
+                {
+                    case "PasswordMismatch":
+                        ModelState.AddModelError("OldPassword",
+                            "Mật khẩu hiện tại không đúng.");
+                        break;
+
+                    case "PasswordTooShort":
+                        ModelState.AddModelError("NewPassword",
+                            "Mật khẩu mới phải có ít nhất 8 ký tự.");
+                        break;
+
+                    case "PasswordRequiresDigit":
+                        ModelState.AddModelError("NewPassword",
+                            "Mật khẩu mới phải có ít nhất một chữ số.");
+                        break;
+
+                    case "PasswordRequiresLower":
+                        ModelState.AddModelError("NewPassword",
+                            "Mật khẩu mới phải có ít nhất một chữ thường.");
+                        break;
+
+                    case "PasswordRequiresUpper":
+                        ModelState.AddModelError("NewPassword",
+                            "Mật khẩu mới phải có ít nhất một chữ hoa.");
+                        break;
+
+                    case "PasswordRequiresNonAlphanumeric":
+                        ModelState.AddModelError("NewPassword",
+                            "Mật khẩu mới phải có ít nhất một ký tự đặc biệt.");
+                        break;
+
+                    default:
+                        ModelState.AddModelError("",
+                            "Không thể đổi mật khẩu. Vui lòng thử lại.");
+                        break;
+                }
+            }
+
             return View(input);
         }
         // Refresh this login after Identity changes the password and security stamp.
