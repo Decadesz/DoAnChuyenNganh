@@ -1,4 +1,4 @@
-using CodeLab.Web.Models;
+﻿using CodeLab.Web.Models;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
@@ -52,6 +52,39 @@ public class QuanTriController : Controller
         TempData["Message"] = result.Succeeded ? "Đã cập nhật tài khoản." : "Chưa lưu được thay đổi.";
         return RedirectToAction(nameof(TaiKhoan));
     }
+
+    // Chỉ gỡ đợt khóa đăng nhập đang hiển thị, giữ nguyên cờ DaKhoa của Admin.
+    [HttpPost, ValidateAntiForgeryToken]
+    public async Task<IActionResult> MoKhoaTam(string id, long mocKhoa, string? q, string? loc)
+    {
+        if (string.IsNullOrWhiteSpace(id) || mocKhoa <= 0) return BadRequest();
+        var user = await users.FindByIdAsync(id);
+        if (user == null) return NotFound();
+        if (user.Id == User.FindFirstValue(ClaimTypes.NameIdentifier)
+            || !await users.IsInRoleAsync(user, "HocVien")
+            || await users.IsInRoleAsync(user, "Admin"))
+            return Forbid();
+
+        if (!user.LockoutEnabled || user.LockoutEnd is not DateTimeOffset end
+            || end <= DateTimeOffset.UtcNow || end.UtcDateTime.Ticks != mocKhoa)
+        {
+            TempData["Message"] = "Đợt khóa tạm đã hết hoặc đã thay đổi. Vui lòng kiểm tra lại danh sách.";
+            return RedirectToAction(nameof(TaiKhoan), new { q, loc });
+        }
+
+        // Lưu hai giá trị trong một lần cập nhật Identity, có kiểm tra ConcurrencyStamp.
+        user.LockoutEnd = null;
+        user.AccessFailedCount = 0;
+        var result = await users.UpdateAsync(user);
+        if (!result.Succeeded)
+            TempData["Message"] = "Chưa gỡ được khóa tạm. Vui lòng tải lại trang và thử lại.";
+        else if (user.DaKhoa)
+            TempData["Message"] = $"Đã gỡ khóa tạm cho {user.Email}. Tài khoản vẫn bị Admin khóa.";
+        else
+            TempData["Message"] = $"Đã gỡ khóa tạm cho {user.Email}. Học viên có thể đăng nhập lại ngay.";
+        return RedirectToAction(nameof(TaiKhoan), new { q, loc });
+    }
+
     // Hiển thị danh sách đơn hàng dành cho quản trị viên.
     public async Task<IActionResult> DonHang(string? tuKhoa,
                                              string? trangThai)

@@ -1,8 +1,94 @@
-@model List<ApplicationUser>
+﻿@model List<ApplicationUser>
+@{
+    ViewData["Title"] = "Tra cứu học viên";
+    var now = DateTimeOffset.UtcNow;
+    bool TamKhoa(ApplicationUser u) => u.LockoutEnabled && u.LockoutEnd > now;
+    var filter = Context.Request.Query["loc"].ToString();
+    var rows = Model.Where(u => filter switch
+    {
+        "tam" => TamKhoa(u),
+        "admin" => u.DaKhoa,
+        "mo" => !u.DaKhoa && !TamKhoa(u),
+        _ => true
+    }).ToList();
+}
 <h1>Tra cứu học viên</h1>
-<form asp-controller="QuanTri" asp-action="TaiKhoan" method="get" class="d-flex gap-2 mb-3"><input name="q" class="form-control" placeholder="Tên hoặc email học viên" value="@Context.Request.Query["q"]" /><button class="btn btn-primary">Tìm</button><a class="btn btn-outline-secondary" asp-action="TaiKhoan">Tất cả</a></form>
+<form asp-controller="QuanTri" asp-action="TaiKhoan" method="get" class="row g-2 mb-3">
+    <div class="col-md-5">
+        <input name="q" class="form-control" type="search" aria-label="Tên hoặc email học viên" placeholder="Tên hoặc email học viên" value="@Context.Request.Query["q"]" />
+    </div>
+    <div class="col-md-4">
+        <select class="form-select" name="loc" aria-label="Trạng thái tài khoản">
+            <option value="">Tất cả trạng thái</option>
+            <option value="tam" selected="@(filter == "tam")">Tạm khóa do đăng nhập sai</option>
+            <option value="admin" selected="@(filter == "admin")">Admin khóa</option>
+            <option value="mo" selected="@(filter == "mo")">Hoạt động</option>
+        </select>
+    </div>
+    <div class="col-md-3 d-flex gap-2">
+        <button class="btn btn-primary">Lọc</button>
+        <a class="btn btn-outline-secondary" asp-action="TaiKhoan">Bỏ lọc</a>
+    </div>
+</form>
+<p class="text-secondary">@rows.Count học viên · Cập nhật lúc @now.ToOffset(TimeSpan.FromHours(7)).ToString("HH:mm:ss") (giờ Việt Nam). Tải lại trang để cập nhật trạng thái.</p>
 <div class="table-responsive">
-<table class="table align-middle"><thead><tr><th>Họ tên</th><th>Email</th><th>Trạng thái</th><th></th></tr></thead><tbody>
-@foreach(var row in Model){<tr><td>@row.HoTen</td><td>@row.Email</td><td>@(row.DaKhoa?"Đã khóa":"Hoạt động")</td><td><form method="post" asp-action="Khoa" asp-route-id="@row.Id"><button class="btn btn-outline-secondary">@(row.DaKhoa?"Mở khóa":"Khóa")</button></form></td></tr>}
-</tbody></table>
+<table class="table align-middle">
+    <thead><tr><th>Họ tên</th><th>Email</th><th>Trạng thái</th><th>Hết khóa tạm</th><th>Thao tác quản trị</th></tr></thead>
+    <tbody>
+    @if (rows.Count == 0)
+    {
+        <tr><td colspan="5" class="text-center">Không có học viên phù hợp.</td></tr>
+    }
+    @foreach (var row in rows)
+    {
+        bool tam = TamKhoa(row);
+        <tr>
+            <td>@row.HoTen</td>
+            <td>@row.Email</td>
+            <td>
+                @if (row.DaKhoa)
+                {
+                    <span class="badge bg-danger">Admin khóa</span>
+                }
+                @if (tam)
+                {
+                    <span class="badge bg-warning text-dark">Tạm khóa</span>
+                }
+                else if (!row.DaKhoa)
+                {
+                    <span class="badge bg-success">Hoạt động</span>
+                }
+            </td>
+            <td>
+                @if (tam && row.LockoutEnd is DateTimeOffset end)
+                {
+                    <strong>@end.ToOffset(TimeSpan.FromHours(7)).ToString("HH:mm:ss dd/MM/yyyy")</strong>
+                    <br /><small>Còn khoảng @Math.Ceiling((end - now).TotalMinutes) phút</small>
+                }
+                else
+                {
+                    <span>—</span>
+                }
+            </td>
+            <td>
+                <div class="d-flex flex-wrap gap-2">
+                    @if (tam && row.LockoutEnd is DateTimeOffset deadline)
+                    {
+                        <form method="post" asp-action="MoKhoaTam" asp-route-id="@row.Id" data-email="@row.Email" onsubmit="return confirm('Gỡ khóa tạm cho ' + this.dataset.email + '? Thao tác này không gỡ khóa do Admin đặt.')">
+                            <input type="hidden" name="mocKhoa" value="@deadline.UtcDateTime.Ticks" />
+                            <input type="hidden" name="q" value="@Context.Request.Query["q"]" />
+                            <input type="hidden" name="loc" value="@filter" />
+                            <button type="submit" class="btn btn-sm btn-primary">@(row.DaKhoa ? "Gỡ khóa tạm" : "Mở khóa ngay")</button>
+                        </form>
+                    }
+                    <form method="post" asp-action="Khoa" asp-route-id="@row.Id">
+                        <button type="submit" class="btn btn-sm btn-outline-secondary">@(row.DaKhoa ? "Gỡ khóa Admin" : "Khóa thủ công")</button>
+                    </form>
+                </div>
+            </td>
+        </tr>
+    }
+    </tbody>
+</table>
 </div>
+<p class="text-secondary small mt-3">Khóa tạm tự hết hạn hoặc có thể được Admin gỡ sớm. Nếu tài khoản có cả hai loại khóa, học viên chỉ đăng nhập được sau khi hết khóa tạm và Admin đã gỡ khóa.</p>

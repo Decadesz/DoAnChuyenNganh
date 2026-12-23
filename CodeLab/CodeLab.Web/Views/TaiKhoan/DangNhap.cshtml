@@ -3,8 +3,16 @@
 @{ ViewData["Title"] = "Đăng nhập"; }
 <h1>Đăng nhập</h1>
 <form method="post" asp-action="DangNhap">
-<div asp-validation-summary="All">
-</div> <input asp-for="ReturnUrl" type="hidden" />
+@if (ViewData.ModelState.TryGetValue("", out var loi) && loi.Errors.Count > 0)
+{
+    <div class="alert alert-danger mb-3" role="alert">
+        @foreach (var item in loi.Errors)
+        {
+            <div>@item.ErrorMessage</div>
+        }
+    </div>
+}
+<input asp-for="ReturnUrl" type="hidden" />
 <label asp-for="Email"></label>
 <input autocomplete="username" class="form-control" asp-for="Email" />
 <span asp-validation-for="Email">

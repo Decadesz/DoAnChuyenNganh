@@ -32,11 +32,34 @@ builder.Services.AddControllersWithViews(o => { o.Filters.Add(new AutoValidateAn
 // Giới hạn số lần gửi yêu cầu vào action tài khoản theo IP trong từng phút.
 builder.Services.AddRateLimiter(o =>
 {
-    o.RejectionStatusCode = 429;
+    o.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
+    o.OnRejected = async (rejected, _) =>
+    {
+        var http = rejected.HttpContext;
+        var seconds = rejected.Lease.TryGetMetadata(MetadataName.RetryAfter, out var delay)
+            ? Math.Max(1, (int)Math.Ceiling(delay.TotalSeconds)) : 60;
+        http.Response.Headers.RetryAfter = seconds.ToString(System.Globalization.CultureInfo.InvariantCulture);
+        http.Response.Headers.CacheControl = "no-store";
+
+        var action = http.GetEndpoint()?.Metadata.GetMetadata<Microsoft.AspNetCore.Mvc.Controllers.ControllerActionDescriptor>();
+        if (action == null)
+        {
+            await http.Response.WriteAsync($"Quá nhiều yêu cầu. Vui lòng thử lại sau {seconds} giây.");
+            return;
+        }
+
+        var context = new ActionContext(http, http.GetRouteData(), action);
+        var page = new ViewResult
+        {
+            ViewName = "~/Views/Shared/QuaNhieuYeuCau.cshtml",
+            StatusCode = StatusCodes.Status429TooManyRequests
+        };
+        await page.ExecuteResultAsync(context);
+    };
     o.AddPolicy("chambai", ctx => RateLimitPartition.GetFixedWindowLimiter(
         ctx.User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value ?? "guest",
         _ => new FixedWindowRateLimiterOptions { PermitLimit = 6, Window = TimeSpan.FromMinutes(1), QueueLimit = 0 }));
-    o.AddPolicy("login", ctx => RateLimitPartition.GetFixedWindowLimiter(ctx.Connection.RemoteIpAddress?.ToString() ?? "guest", _ => new FixedWindowRateLimiterOptions { PermitLimit = 10, Window = TimeSpan.FromMinutes(1), QueueLimit = 0 }));
+    o.AddPolicy("login", ctx => RateLimitPartition.GetFixedWindowLimiter(ctx.Connection.RemoteIpAddress?.ToString() ?? "guest", _ => new FixedWindowRateLimiterOptions { PermitLimit = 20, Window = TimeSpan.FromMinutes(1), QueueLimit = 0 }));
 });
 builder.Services.AddHttpClient<JDoodleService>(client =>
 {

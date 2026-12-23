@@ -1,0 +1,46 @@
+@{
+    ViewData["Title"] = "Vui lòng chờ";
+    var seconds = Context.Response.Headers.RetryAfter.ToString();
+    var action = ViewContext.RouteData.Values["action"]?.ToString();
+    var (link, label) = action switch
+    {
+        "DangNhap" => (Url.Action("DangNhap", "TaiKhoan"), "Quay lại đăng nhập"),
+        "DangKy" => (Url.Action("DangKy", "TaiKhoan"), "Quay lại đăng ký"),
+        "DoiMatKhau" => (Url.Action("DoiMatKhau", "TaiKhoan"), "Quay lại đổi mật khẩu"),
+        "Nop" when int.TryParse(ViewContext.RouteData.Values["id"]?.ToString(), out var id)
+            => (Url.Action("Lam", "LuyenTap", new { id }), "Quay lại bài tập"),
+        _ => (Url.Action("Index", "Home"), "Về trang chủ")
+    };
+}
+<section class="card mx-auto my-5 p-4 p-md-5 text-center" style="max-width:34rem" aria-labelledby="wait-title">
+    <div class="small text-warning fw-semibold mb-2">HTTP 429</div>
+    <h1 id="wait-title" class="h3">Bạn đã gửi quá nhiều yêu cầu</h1>
+    <p class="text-body-secondary">@(action == "Nop"
+        ? "Hệ thống chưa chấm lượt này. Hãy quay lại bài tập và kiểm tra mã nguồn trước khi gửi lại."
+        : "Các thao tác đăng nhập, đăng ký và đổi mật khẩu dùng chung giới hạn trên mạng của bạn. Lượt vừa rồi chưa được xử lý.")</p>
+    <p id="wait-time" class="fs-5">Bạn có thể thử lại sau <strong class="text-warning"><span id="seconds">@seconds</span> giây</strong>.</p>
+    <div role="status" id="ready" class="text-success fw-semibold"></div>
+    <div class="d-flex flex-wrap justify-content-center gap-2 mt-3">
+        <a class="btn btn-primary" href="@link">@label</a>
+        @if (label != "Về trang chủ")
+        {
+            <a class="btn btn-outline-secondary" asp-controller="Home" asp-action="Index">Về trang chủ</a>
+        }
+    </div>
+</section>
+<script>
+(() => {
+    const counter = document.getElementById('seconds');
+    const end = Date.now() + Number(counter.textContent) * 1000;
+    const timer = setInterval(() => {
+        const left = Math.ceil((end - Date.now()) / 1000);
+        if (left > 0) {
+            counter.textContent = left;
+            return;
+        }
+        clearInterval(timer);
+        document.getElementById('wait-time').hidden = true;
+        document.getElementById('ready').textContent = 'Bạn có thể thử lại ngay.';
+    }, 250);
+})();
+</script>

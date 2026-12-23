@@ -1,4 +1,4 @@
-using CodeLab.Web.Models;
+﻿using CodeLab.Web.Models;
 using CodeLab.Web.ViewModels;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
@@ -26,32 +26,38 @@ public class TaiKhoanController : Controller
     {
         if (!ModelState.IsValid)
             return View(input);
-        // Tìm tài khoản qua Identity rồi kiểm tra cờ khóa do quản trị viên đặt.
         var user = await users.FindByEmailAsync(input.Email.Trim());
         if (user != null)
         {
-            if(user.DaKhoa==true)
+            if (user.DaKhoa)
             {
-                ModelState.AddModelError("", "Tài khoản đang bị khóa.");
+                ModelState.AddModelError("", "Tài khoản đã bị quản trị viên khóa. Vui lòng liên hệ quản trị viên để được hỗ trợ.");
                 return View(input);
             }
-            // Identity kiểm tra mật khẩu và cấp cookie. false là phiên trình duyệt, true bật đếm lần sai để khóa tạm.
-            var r = await signIn.PasswordSignInAsync(user, input.Password, false, true);
-            if (r.Succeeded)
-                // Chỉ quay về địa chỉ trong CodeLab để tránh chuyển hướng đến trang bên ngoài.
-            return Url.IsLocalUrl(input.ReturnUrl) ? LocalRedirect(input.ReturnUrl!) : RedirectToAction("Index", "Home");
-            else
+
+            // Identity tự đếm lần sai và trả IsLockedOut ngay khi đạt ngưỡng.
+            var result = await signIn.PasswordSignInAsync(user, input.Password,
+                isPersistent: false, lockoutOnFailure: true);
+            if (result.Succeeded)
+                return Url.IsLocalUrl(input.ReturnUrl) ? LocalRedirect(input.ReturnUrl!) : RedirectToAction("Index", "Home");
+
+            if (result.IsLockedOut)
             {
-                ModelState.AddModelError("", "Thông tin đăng nhập không đúng.");
+                int soLan = users.Options.Lockout.MaxFailedAccessAttempts;
+                var hetKhoa = await users.GetLockoutEndDateAsync(user);
+                var conLai = hetKhoa - DateTimeOffset.UtcNow;
+                string huongDan = conLai.HasValue && conLai.Value > TimeSpan.Zero
+                    ? $"Vui lòng thử lại sau khoảng {Math.Ceiling(conLai.Value.TotalMinutes):0} phút."
+                    : "Vui lòng thử lại sau.";
+                ModelState.AddModelError("", $"Tài khoản đã bị khóa tạm thời sau {soLan} lần nhập sai mật khẩu. {huongDan}");
                 return View(input);
             }
         }
-        else
-        {
-            ModelState.AddModelError("", "Thông tin đăng nhập không đúng.");
-            return View(input);
-        }
+
+        ModelState.AddModelError("", "Thông tin đăng nhập không đúng.");
+        return View(input);
     }
+
     public IActionResult DangKy() => View(new RegisterInput());
 
 [HttpPost, EnableRateLimiting("login")]
