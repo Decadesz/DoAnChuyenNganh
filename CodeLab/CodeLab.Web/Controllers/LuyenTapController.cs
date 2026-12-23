@@ -1,5 +1,6 @@
 ﻿using System.Security.Claims;
 using CodeLab.Web.Data;
+using CodeLab.Web.ViewModels;
 using CodeLab.Web.Models;
 using CodeLab.Web.Services;
 using Microsoft.AspNetCore.Authorization;
@@ -47,8 +48,30 @@ public class LuyenTapController(CodeLabContext db, JDoodleService runner) : Cont
         return await Form(b);
     }
 
+    // Dùng lại DuocLam để kết quả cũ không mở đường dẫn khi quyền học đã bị thu hồi.
+    private async Task<DieuHuongVm?> DieuHuong(int khoa, int id)
+    {
+        var ds = await (from b in DuocLam()
+                        join c in db.ChuongHoc on b.MaChuong equals c.MaChuong
+                        where b.MaKhoaHoc == khoa && b.HienThi
+                        orderby c.ThuTu, c.MaChuong, b.ThuTu, b.MaBaiTap
+                        select new MucDieuHuong(b.MaBaiTap, c.MaChuong, c.ThuTu, b.TenBaiTap))
+                        .ToListAsync();
+        var nav = DieuHuongVm.Tao(khoa, id, ds);
+        if (nav == null || !nav.CuoiChuong) return nav;
+
+        int thuTu = ds[nav.ViTri - 1].ThuTuChuong;
+        int? giang = await (from g in db.BaiGiang
+                            join c in db.ChuongHoc on g.MaChuong equals c.MaChuong
+                            where g.MaKhoaHoc == khoa && g.HienThi && c.ThuTu > thuTu
+                            orderby c.ThuTu, c.MaChuong, g.ThuTu, g.MaBaiGiang
+                            select (int?)g.MaBaiGiang).FirstOrDefaultAsync();
+        return nav with { BaiKhac = giang };
+    }
+
     private async Task<IActionResult> Form(BaiTap b)
     {
+        ViewBag.DieuHuong = await DieuHuong(b.MaKhoaHoc, b.MaBaiTap);
         ViewBag.NgonNgu = await NgonNgu(b.MaBaiTap).ToListAsync();
         ViewBag.Mau = await db.TruongHopKiemThu.AsNoTracking()
             .Where(x => x.MaBaiTap == b.MaBaiTap && x.DangSuDung && x.LaTestMau).OrderBy(x => x.ThuTu).ToListAsync();
@@ -130,6 +153,7 @@ public class LuyenTapController(CodeLabContext db, JDoodleService runner) : Cont
         if (chamThu)
         {
             await Cham(nop, tests, timeout.Token);
+            ViewBag.DieuHuong = await DieuHuong(b.MaKhoaHoc, b.MaBaiTap);
             ViewBag.ChamThu = true;
             ViewBag.TenBaiTap = b.TenBaiTap;
             ViewBag.ToiDa = toiDa;
@@ -201,7 +225,9 @@ public class LuyenTapController(CodeLabContext db, JDoodleService runner) : Cont
         var nop = await db.BaiNop.AsNoTracking().SingleOrDefaultAsync(x => x.MaBaiNop == id && x.MaHocVien == U);
         if (nop == null) return NotFound();
         // Bài đã ẩn vẫn xem được kết quả cũ của chính mình, không hiện nút Làm lại.
-        ViewBag.ChoLamLai = await DuocLam().AnyAsync(b => b.MaBaiTap == nop.MaBaiTap);
+        var nav = await DieuHuong(nop.MaKhoaHoc, nop.MaBaiTap);
+        ViewBag.DieuHuong = nav;
+        ViewBag.ChoLamLai = nav != null;
         // Chỉ lấy thông tin được công khai. Không trả input, đáp án hay stdout của test ẩn.
         ViewBag.Test = await db.KetQuaKiemThu.Where(x => x.MaBaiNop == id).OrderBy(x => x.ThuTuLucCham)
             .Select(x => new DongCham(x.TrangThai, x.DiemDat, x.DiemToiDaLucCham, x.ThoiGianMs, x.BoNhoKB)).ToListAsync();

@@ -42,7 +42,7 @@
         {
             <p class="alert alert-warning">Bài chưa có ngôn ngữ đang hoạt động. Hãy kiểm tra cấu hình bài tập.</p>
         }
-        <form asp-action="Nop" asp-route-id="@Model.MaBaiTap" method="post" class="card p-4 gap-3">
+        <form id="form-lam-bai" asp-action="Nop" asp-route-id="@Model.MaBaiTap" method="post" class="card p-4 gap-3">
             <div asp-validation-summary="All" class="text-danger"></div>
             <label>
                 Ngôn ngữ
@@ -83,3 +83,12 @@
         }
     </div>
 </div>
+
+@if (ViewBag.DieuHuong is DieuHuongVm nav)
+{
+    <partial name="_DieuHuongBaiTap" model="nav" />
+}
+
+@section Scripts {
+    <script src="~/js/canh-bao-ma.js" asp-append-version="true"></script>
+}

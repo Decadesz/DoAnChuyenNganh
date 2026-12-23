@@ -1,4 +1,4 @@
-using CodeLab.Web.Data;
+﻿using CodeLab.Web.Data;
 using CodeLab.Web.Models;
 using CodeLab.Web.ViewModels;
 using CodeLab.Web.Services;
@@ -43,6 +43,27 @@ public class HocTapController : Controller
                            h.MaBaiGiang == id &&
                            h.DaHoanThanh);
 
+        // Học thử chỉ được duyệt những bài công khai cho học thử.
+        bool daDangKy = userId != null && await access.Enrolled(userId, bai.MaKhoaHoc);
+        bool admin = User.IsInRole("Admin");
+        var ds = await (from g in db.BaiGiang.AsNoTracking()
+                        join c in db.ChuongHoc on g.MaChuong equals c.MaChuong
+                        where g.MaKhoaHoc == bai.MaKhoaHoc && g.HienThi
+                            && (admin || daDangKy || g.HocThu)
+                        orderby c.ThuTu, c.MaChuong, g.ThuTu, g.MaBaiGiang
+                        select new MucDieuHuong(g.MaBaiGiang, c.MaChuong, c.ThuTu, g.TenBaiGiang))
+                        .ToListAsync();
+        var nav = DieuHuongVm.Tao(bai.MaKhoaHoc, id, ds);
+        if (nav != null && nav.CuoiChuong && (admin || (daDangKy && User.IsInRole("HocVien"))))
+        {
+            int? tap = await db.BaiTap.Where(t => t.MaKhoaHoc == bai.MaKhoaHoc
+                    && t.MaChuong == bai.MaChuong && t.HienThi)
+                .OrderBy(t => t.ThuTu).ThenBy(t => t.MaBaiTap)
+                .Select(t => (int?)t.MaBaiTap).FirstOrDefaultAsync();
+            nav = nav with { BaiKhac = tap };
+        }
+        ViewBag.DieuHuong = nav;
+        ViewBag.CoTheHoanThanh = daDangKy && bai.HienThi && !admin;
         return View(new LessonPage(bai, taiLieu, daHoanThanh));
     }
     [HttpPost]

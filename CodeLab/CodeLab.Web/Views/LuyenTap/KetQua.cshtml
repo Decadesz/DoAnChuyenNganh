@@ -80,4 +80,12 @@ else
     }
     <a asp-controller="TienDo" asp-action="LichSu" asp-route-khoa="@Model.MaKhoaHoc" class="btn btn-outline-primary">Lịch sử làm bài</a>
 }
-<a asp-action="Index" asp-route-id="@Model.MaKhoaHoc" class="btn btn-outline-secondary">Danh sách bài tập</a>
+
+@if (ViewBag.DieuHuong is DieuHuongVm nav)
+{
+    <partial name="_DieuHuongBaiTap" model="nav" />
+}
+else if (chamThu)
+{
+    <a asp-action="Index" asp-route-id="@Model.MaKhoaHoc" class="btn btn-outline-secondary">Danh sách bài tập</a>
+}

@@ -1,0 +1,23 @@
+@model DieuHuongVm
+<nav class="card p-3 mt-4" aria-label="Điều hướng bài tập">
+    <div class="text-center mb-2 small">Bài tập @(Model.ViTri)/@Model.Tong</div>
+    <div class="d-flex flex-column flex-md-row align-items-stretch align-items-md-center justify-content-between gap-2">
+        @if (Model.Truoc is MucDieuHuong truoc)
+        {
+            <a asp-controller="LuyenTap" asp-action="Lam" asp-route-id="@truoc.Id" class="btn btn-outline-primary" title="@truoc.Ten">← Bài tập trước</a>
+        }
+        <a asp-controller="LuyenTap" asp-action="Index" asp-route-id="@Model.Khoa" class="btn btn-outline-secondary">Danh sách bài tập</a>
+        @if (Model.Sau is MucDieuHuong sau)
+        {
+            <a asp-controller="LuyenTap" asp-action="Lam" asp-route-id="@sau.Id" class="btn btn-primary" title="@sau.Ten">Bài tập tiếp theo →</a>
+        }
+        else
+        {
+            <a asp-controller="Home" asp-action="ChiTiet" asp-route-id="@Model.Khoa" class="btn btn-primary">Về khóa học →</a>
+        }
+    </div>
+    @if (Model.BaiKhac is int baiGiang)
+    {
+        <a asp-controller="HocTap" asp-action="BaiGiang" asp-route-id="@baiGiang" class="mt-3 text-center">Học chương tiếp theo →</a>
+    }
+</nav>
