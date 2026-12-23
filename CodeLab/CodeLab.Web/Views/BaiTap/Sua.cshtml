@@ -1,7 +1,9 @@
 ﻿@model BaiTap
+@using CodeLab.Web.Services
 @{
     ViewData["Title"] = Model.MaBaiTap == 0 ? "Thêm bài tập" : "Sửa bài tập";
     var chuong = (Dictionary<int, string>)ViewBag.Chuong;
+    var templates = (Dictionary<int, string?>)ViewBag.MaMau;
     var chon = (int[])ViewBag.Chon;
 }
 <h1>@ViewData["Title"]</h1>
@@ -34,6 +36,22 @@
             <label class="me-3"><input type="checkbox" name="ngonNgu" value="@n.MaNgonNgu" checked="@chon.Contains(n.MaNgonNgu)" /> @n.TenNgonNgu</label>
         }
     </fieldset>
+    <section id="khung-admin">
+        <h2 class="h5">Mã nguồn khởi tạo</h2>
+        <p class="text-secondary">Chọn ngôn ngữ để sửa khung. Để trống nếu dùng khung mặc định. Học viên xem được toàn bộ nội dung, đừng đặt đáp án hoặc test ẩn ở đây.</p>
+        @foreach (var n in (List<NgonNguLapTrinh>)ViewBag.NgonNgu)
+        {
+            <details class="seed-panel" data-id="@n.MaNgonNgu">
+                <summary>@n.TenNgonNgu</summary>
+                <div class="seed-buttons">
+                    <button type="button" class="btn btn-sm btn-outline-secondary" data-fill hidden>Chèn khung mặc định</button>
+                    <button type="button" class="btn btn-sm btn-outline-secondary" data-empty hidden>Xóa nội dung</button>
+                </div>
+                <textarea aria-label="Khung @n.TenNgonNgu" class="form-control font-monospace" data-mode="@n.MaJDoodle" name="mau[@n.MaNgonNgu]" rows="10" spellcheck="false" maxlength="50000">@templates.GetValueOrDefault(n.MaNgonNgu)</textarea>
+                <textarea hidden data-default>@KhungCode.MacDinh(n.MaJDoodle)</textarea>
+            </details>
+        }
+    </section>
     <div class="row g-3">
         <label class="col-md-3">Thứ tự trong chương<input asp-for="ThuTu" min="1" class="form-control" required /></label>
         <label class="col-md-3">Thời gian (ms)<input asp-for="GioiHanThoiGianMs" min="100" max="60000" class="form-control" required /></label>
@@ -61,3 +79,7 @@
         <a asp-action="Index" class="btn btn-outline-secondary">Quay lại</a>
     </div>
 </form>
+
+@section Scripts {
+    <partial name="_CodeMirror" />
+}

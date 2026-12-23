@@ -7,6 +7,10 @@
     var results = ViewBag.KetQuaMau as List<LanChay>;
     var ngonNgu = (List<NgonNguLapTrinh>)ViewBag.NgonNgu;
     var chon = (int?)ViewBag.Chon;
+    var templates = (Dictionary<int, string>)ViewBag.MaMau;
+    var current = ngonNgu.FirstOrDefault(n => n.MaNgonNgu == chon) ?? ngonNgu.FirstOrDefault();
+    string? sent = ViewBag.Code as string;
+    string initial = sent ?? (current == null ? "" : templates[current.MaNgonNgu]);
 }
 <a asp-action="Index" asp-route-id="@Model.MaKhoaHoc">Danh sách bài tập</a>
 @if (laAdmin)
@@ -42,22 +46,33 @@
         {
             <p class="alert alert-warning">Bài chưa có ngôn ngữ đang hoạt động. Hãy kiểm tra cấu hình bài tập.</p>
         }
-        <form id="form-lam-bai" asp-action="Nop" asp-route-id="@Model.MaBaiTap" method="post" class="card p-3 gap-3">
+        <form data-user="@ViewBag.NguoiLam" data-task="@Model.MaBaiTap" data-sent="@(sent != null ? "yes" : "no")" id="form-lam-bai" asp-action="Nop" asp-route-id="@Model.MaBaiTap" method="post" class="card p-3 gap-3">
             <div asp-validation-summary="All" role="alert" class="text-danger"></div>
             <label>
                 Ngôn ngữ
                 <select name="maNgonNgu" class="form-select" required>
                     @foreach (var n in ngonNgu)
                     {
-                        <option value="@n.MaNgonNgu" selected="@(chon == n.MaNgonNgu)">@n.TenNgonNgu</option>
+                        <option data-mode="@n.MaJDoodle" value="@n.MaNgonNgu" selected="@(chon == n.MaNgonNgu)">@n.TenNgonNgu</option>
                     }
                 </select>
             </label>
+            @foreach (var n in ngonNgu)
+            {
+                <textarea hidden data-seed="@n.MaNgonNgu">@templates[n.MaNgonNgu]</textarea>
+            }
             <div class="tools">
                 <label for="source">Mã nguồn</label>
+                <button type="button" hidden data-recover class="btn btn-sm btn-outline-primary">Mở bản nháp</button>
+                <button type="button" hidden data-reset class="btn btn-sm btn-outline-secondary">Khôi phục khung</button>
                 <button type="button" hidden data-expand class="btn btn-sm btn-outline-secondary" aria-pressed="false">Mở rộng</button>
             </div>
-            <textarea id="source" autocapitalize="off" autocorrect="off" autocomplete="off" placeholder="Nhập mã nguồn tại đây…" name="maNguon" class="form-control font-monospace mt-2" spellcheck="false" rows="14" required maxlength="50000">@ViewBag.Code</textarea>
+            <textarea id="source" autocapitalize="off" autocorrect="off" autocomplete="off" placeholder="Nhập mã nguồn tại đây…" name="maNguon" class="form-control font-monospace mt-2" spellcheck="false" rows="14" required maxlength="50000">@initial</textarea>
+            <div class="seed-info">
+                <small data-draft role="status"></small>
+                <small data-length></small>
+            </div>
+            <small class="text-secondary" data-help hidden>Nháp chỉ lưu trong tab này. Tab để thụt dòng, Esc rồi Tab để rời ô soạn thảo. Khôi phục khung sẽ xóa nháp của ngôn ngữ đang chọn.</small>
             <small class="text-secondary">Mã nguồn được gửi tới JDoodle để chạy. Không nhập mật khẩu hoặc khóa API. Chạy thử không ghi điểm.</small>
             <span role="status" class="small" data-running></span>
             <div class="actions">
@@ -95,5 +110,5 @@
 }
 
 @section Scripts {
-    <script src="~/js/canh-bao-ma.js" asp-append-version="true"></script>
+    <partial name="_CodeMirror" />
 }

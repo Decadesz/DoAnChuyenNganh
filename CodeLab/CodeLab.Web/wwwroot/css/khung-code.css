@@ -1,0 +1,20 @@
+.seed-panel{margin:.65rem 0;padding:1rem;background:var(--surface-raised,#182130);border:1px solid var(--bs-border-color);border-radius:12px}
+.seed-panel summary{font-size:1rem;font-weight:600}
+.seed-buttons,.seed-info{display:flex;justify-content:space-between;align-items:center;gap:.55rem;flex-wrap:wrap}
+.seed-buttons{margin-block:.85rem}
+.seed-info{color:var(--bs-secondary-color);font-variant-numeric:tabular-nums}
+[data-draft]{color:var(--mint,#82ebc6)}
+.seed-info [data-error]{color:#ffb9a8}
+#form-lam-bai .CodeMirror,.seed-panel .CodeMirror{font:15px/1.62 Consolas,monospace;height:360px;background:#091220;color:#f2f6fb;border:1px solid #344964;border-radius:12px;direction:ltr;overflow-wrap:normal}
+.seed-panel .CodeMirror{height:290px}
+#form-lam-bai .CodeMirror-focused,.seed-panel .CodeMirror-focused{border-color:var(--mint,#82ebc6)}
+#form-lam-bai.expanded .CodeMirror{flex:1 1 0;min-height:220px}
+.CodeMirror.cm-s-material-darker .CodeMirror-gutters{background:#101d30;border-color:#233550}
+.CodeMirror.cm-s-material-darker .CodeMirror-linenumber{color:#98aecb}
+.CodeMirror.cm-s-material-darker span.cm-comment{color:#9db4d4}
+.CodeMirror .CodeMirror-lines{padding:12px 0}
+.CodeMirror pre.CodeMirror-line,.CodeMirror pre.CodeMirror-line-like{margin:0;border-radius:0}
+#form-lam-bai .CodeMirror textarea,.seed-panel .CodeMirror textarea{min-height:0;background:transparent;border:none;border-radius:0;padding:0;font:inherit}
+#form-lam-bai .tools label{margin-right:auto}
+#form-lam-bai [hidden],.seed-panel[hidden]{display:none!important}
+@media(max-width:700px){#form-lam-bai .CodeMirror,.seed-panel .CodeMirror{font-size:16px;height:300px}}

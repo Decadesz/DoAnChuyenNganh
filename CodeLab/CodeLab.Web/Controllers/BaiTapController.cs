@@ -19,13 +19,13 @@ public class BaiTapController(CodeLabContext db) : Controller
 
     public async Task<IActionResult> Sua(int id = 0)
     {
-        var b = id == 0 ? new BaiTap { ThuTu = 1, GioiHanThoiGianMs = 1000, GioiHanBoNhoKB = 65536, KieuSoSanh = "TrimEnd" }
+        var b = id == 0 ? new BaiTap { ThuTu = 1, GioiHanThoiGianMs = 3000, GioiHanBoNhoKB = 262144, KieuSoSanh = "TrimEnd" }
             : await db.BaiTap.AsNoTracking().SingleOrDefaultAsync(x => x.MaBaiTap == id);
         if (b == null) return NotFound();
         return await Form(b, await db.BaiTapNgonNgu.Where(x => x.MaBaiTap == id && x.DangSuDung).Select(x => x.MaNgonNgu).ToArrayAsync());
     }
 
-    private async Task<IActionResult> Form(BaiTap b, int[] ngonNgu)
+    private async Task<IActionResult> Form(BaiTap b, int[] ngonNgu, Dictionary<int, string?>? mau = null)
     {
         ViewBag.Chuong = await (from c in db.ChuongHoc
                                 join k in db.KhoaHoc on c.MaKhoaHoc equals k.MaKhoaHoc
@@ -33,14 +33,21 @@ public class BaiTapController(CodeLabContext db) : Controller
                                 select new { c.MaChuong, Ten = k.TenKhoaHoc + " - " + c.TenChuong })
             .ToDictionaryAsync(x => x.MaChuong, x => x.Ten);
         ViewBag.NgonNgu = await db.NgonNguLapTrinh.Where(x => x.DangHoatDong).ToListAsync();
+        ViewBag.MaMau = mau ?? await db.BaiTapNgonNgu.AsNoTracking()
+            .Where(x => x.MaBaiTap == b.MaBaiTap).ToDictionaryAsync(x => x.MaNgonNgu, x => x.MaNguonMau);
         ViewBag.Chon = ngonNgu;
         return View("Sua", b);
     }
 
     [HttpPost]
-    public async Task<IActionResult> Sua([Bind("MaBaiTap,MaChuong,TenBaiTap,DeBai,MoTaDauVao,MoTaDauRa,ThuTu,BatBuoc,HienThi,GioiHanThoiGianMs,GioiHanBoNhoKB,KieuSoSanh,RowVersion")] BaiTap b, int[] ngonNgu)
+    public async Task<IActionResult> Sua([Bind("MaBaiTap,MaChuong,TenBaiTap,DeBai,MoTaDauVao,MoTaDauRa,ThuTu,BatBuoc,HienThi,GioiHanThoiGianMs,GioiHanBoNhoKB,KieuSoSanh,RowVersion")] BaiTap b, int[] ngonNgu, Dictionary<int, string?>? mau)
     {
         ngonNgu ??= Array.Empty<int>();
+        mau ??= new();
+        if (mau.Values.Any(x => x?.Length > 50000))
+            ModelState.AddModelError("", "Mỗi khung code được tối đa 50.000 ký tự.");
+        string? LayMau(int id) => mau.TryGetValue(id, out var code) && !string.IsNullOrWhiteSpace(code)
+            ? code.ReplaceLineEndings("\n") : null;
         if (b.MaBaiTap != 0 && b.RowVersion is not { Length: 8 }) return BadRequest();
         var c = await db.ChuongHoc.FindAsync(b.MaChuong);
         var ids = await db.NgonNguLapTrinh.Where(x => x.DangHoatDong && ngonNgu.Contains(x.MaNgonNgu)).Select(x => x.MaNgonNgu).ToListAsync();
@@ -51,7 +58,7 @@ public class BaiTapController(CodeLabContext db) : Controller
             ModelState.AddModelError("", "Kiểm tra chương, ngôn ngữ, đề bài, thứ tự và giới hạn.");
         if (await db.BaiTap.AnyAsync(x => x.MaChuong == b.MaChuong && x.ThuTu == b.ThuTu && x.MaBaiTap != b.MaBaiTap))
             ModelState.AddModelError("", "Thứ tự này đã có trong chương.");
-        if (!ModelState.IsValid) return await Form(b, ngonNgu);
+        if (!ModelState.IsValid) return await Form(b, ngonNgu, mau);
 
         try
         {
@@ -68,7 +75,7 @@ public class BaiTapController(CodeLabContext db) : Controller
             if (b.HienThi && await db.TruongHopKiemThu.Where(x => x.MaBaiTap == b.MaBaiTap && x.DangSuDung && !x.LaTestMau).SumAsync(x => x.Diem) != 100)
             {
                 ModelState.AddModelError("", "Lưu bản ẩn trước, thêm test chấm đủ 100 điểm rồi mới bật hiển thị.");
-                return await Form(b, ngonNgu);
+                return await Form(b, ngonNgu, mau);
             }
             row.MaChuong = c!.MaChuong;
             row.MaKhoaHoc = c.MaKhoaHoc;
@@ -84,9 +91,14 @@ public class BaiTapController(CodeLabContext db) : Controller
             row.KieuSoSanh = b.KieuSoSanh;
             await db.SaveChangesAsync();
             var old = await db.BaiTapNgonNgu.Where(x => x.MaBaiTap == row.MaBaiTap).ToListAsync();
-            foreach (var item in old) item.DangSuDung = ids.Contains(item.MaNgonNgu);
+            foreach (var item in old)
+            {
+                item.DangSuDung = ids.Contains(item.MaNgonNgu);
+                if (item.DangSuDung && mau.ContainsKey(item.MaNgonNgu))
+                    item.MaNguonMau = LayMau(item.MaNgonNgu);
+            }
             foreach (var id in ids.Except(old.Select(x => x.MaNgonNgu)))
-                db.BaiTapNgonNgu.Add(new() { MaBaiTap = row.MaBaiTap, MaNgonNgu = id, DangSuDung = true });
+                db.BaiTapNgonNgu.Add(new() { MaBaiTap = row.MaBaiTap, MaNgonNgu = id, DangSuDung = true, MaNguonMau = LayMau(id) });
             await db.SaveChangesAsync();
             await tx.CommitAsync();
             return RedirectToAction(nameof(Test), new { id = row.MaBaiTap });
@@ -94,7 +106,7 @@ public class BaiTapController(CodeLabContext db) : Controller
         catch (DbUpdateException)
         {
             ModelState.AddModelError("", "Chưa lưu được. Kiểm tra thứ tự hoặc tải lại bản mới nhất.");
-            return await Form(b, ngonNgu);
+            return await Form(b, ngonNgu, mau);
         }
     }
 

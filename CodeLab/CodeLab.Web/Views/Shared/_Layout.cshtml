@@ -25,7 +25,7 @@
     <a class="brand" asp-controller="Home" asp-action="Index"><span aria-hidden="true">&gt;_</span>CodeLab</a>
     <button type="button" class="menu-button btn btn-outline-secondary d-lg-none" data-bs-toggle="collapse" data-bs-target="#links" aria-controls="links" aria-expanded="false">☰ Menu</button>
     <div class="collapse d-lg-flex" id="links">
-        <a asp-controller="Home" asp-action="Index" aria-current="@(ctl == "Home" ? "page" : null)">Khóa học</a>
+        <a asp-controller="Home" asp-action="Index" aria-current="@(ctl == "Home" ? "page" : null)">Trang chủ</a>
         @if (learner)
         {
             <a asp-controller="TienDo" asp-action="Index" aria-current="@(ctl == "TienDo" && act == "Index" ? "page" : null)">Tiến độ</a>

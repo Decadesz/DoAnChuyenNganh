@@ -55,6 +55,11 @@ public class LuyenTapController(CodeLabContext db, JDoodleService runner) : Cont
                 .Where(n => n.MaBaiNop == tuBaiNop.Value && n.MaHocVien == U && n.MaBaiTap == id && n.MaKhoaHoc == b.MaKhoaHoc)
                 .Select(n => new { n.MaNguon, n.MaNgonNgu }).SingleOrDefaultAsync();
             if (cu == null) return NotFound();
+            if (!await NgonNgu(id).AnyAsync(x => x.MaNgonNgu == cu.MaNgonNgu))
+            {
+                TempData["Message"] = "Ngôn ngữ của bài nộp này đã ngừng hỗ trợ. Bạn vẫn có thể xem mã trong kết quả.";
+                return RedirectToAction(nameof(KetQua), new { id = tuBaiNop.Value });
+            }
             ViewBag.Code = cu.MaNguon;
             ViewBag.Chon = cu.MaNgonNgu;
         }
@@ -85,7 +90,15 @@ public class LuyenTapController(CodeLabContext db, JDoodleService runner) : Cont
     private async Task<IActionResult> Form(BaiTap b)
     {
         ViewBag.DieuHuong = await DieuHuong(b.MaKhoaHoc, b.MaBaiTap);
-        ViewBag.NgonNgu = await NgonNgu(b.MaBaiTap).ToListAsync();
+        var languages = await NgonNgu(b.MaBaiTap).OrderBy(n => n.MaNgonNgu).ToListAsync();
+        var custom = await db.BaiTapNgonNgu.AsNoTracking()
+            .Where(x => x.MaBaiTap == b.MaBaiTap && x.DangSuDung)
+            .ToDictionaryAsync(x => x.MaNgonNgu, x => x.MaNguonMau);
+        ViewBag.MaMau = languages.ToDictionary(n => n.MaNgonNgu, n =>
+            string.IsNullOrWhiteSpace(custom.GetValueOrDefault(n.MaNgonNgu))
+                ? KhungCode.MacDinh(n.MaJDoodle) : custom[n.MaNgonNgu]!);
+        ViewBag.NguoiLam = U;
+        ViewBag.NgonNgu = languages;
         ViewBag.Mau = await db.TruongHopKiemThu.AsNoTracking()
             .Where(x => x.MaBaiTap == b.MaBaiTap && x.DangSuDung && x.LaTestMau).OrderBy(x => x.ThuTu).ToListAsync();
         return View("Lam", b);
